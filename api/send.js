@@ -28,6 +28,8 @@ module.exports = async (req, res) => {
     return res.status(200).json({ success: true });
   } catch (e) {
     console.error("send failed:", e && e.code, e && e.response);
-    return res.status(502).json({ success: false, message: "메일 서버 오류" });
+    const code = (e && (e.responseCode || e.code)) || "?";
+    const hint = e && e.code === "EAUTH" ? "네이버 로그인 실패: IMAP/SMTP 사용 설정 또는 비밀번호 확인" : "메일 서버 오류";
+    return res.status(502).json({ success: false, message: `${hint} (${code})` });
   }
 };
