@@ -1,6 +1,6 @@
 {
 const DATA = /*DATA*/null;
-const PEOPLE = [{name:"강현지",track:"취업"},{name:"구지은",track:"프리랜서"},{name:"유하린",track:"창업"}];
+const PEOPLE = [{name:"강○지",track:"취업"},{name:"구○은",track:"프리랜서"},{name:"유○린",track:"창업"}];
 // p = [수행자, 압박자, 관찰자]. 두 번째 바퀴는 압박자·관찰자를 맞바꿔 모두가 다른 두 사람을 한 번씩 압박·관찰
 const ROUNDS = [{p:[0,1,2],card:"E-1"},{p:[1,2,0],card:"F-1"},{p:[2,0,1],card:"C-1"},{p:[0,2,1],card:"E-2"},{p:[1,0,2],card:"F-2"},{p:[2,1,0],card:"C-2"}];
 const RN = ["수행자","압박자","관찰자"], RC = ["var(--p)","var(--a)","var(--o)"], RB = ["#1f4fd1","#c2361b","#0f7d56"];
