@@ -1,0 +1,261 @@
+<meta charset="utf-8">
+<title>압박 롤플레잉 카드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom tool, used live on phones
+   IDEA a lanyard role badge: each role has its own colour and only sees its own card
+   PICTURE the badge header (name, role, round) and, for the observer, a large 4-minute stage timer
+   COLOUR white ground, ink; role colours blue (수행자), vermilion (압박자), green (관찰자)
+   TYPE IBM Plex Sans KR for everything
+   LAYOUT one column max 640px; sticky top bar with person + round, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111316);--ink:light-dark(#15181d,#eceef2);--mut:light-dark(#5b6270,#a3a9b5);--line:light-dark(#dfe3ea,#2b3038);--soft:light-dark(#f4f6f9,#1a1d22);--p:light-dark(#1f4fd1,#7d9bff);--a:light-dark(#d93a1f,#ff7a5c);--o:light-dark(#0f7d56,#4fd49f);--good:light-dark(#e8f5ee,#14291f);--bad:light-dark(#fdecea,#33191a);--ok:light-dark(#11713f,#6fdc9c);--ng:light-dark(#b3261e,#ff8a80);--hl:light-dark(#fff4c2,#3a3212)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.hrow{display:flex;gap:8px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.hrow h1{font-size:16px;margin:0;flex:1;white-space:nowrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 11px;font-size:14px;min-height:38px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.badge{margin-top:16px;border-radius:18px;padding:18px 18px 16px;color:#fff;background:var(--rc)}
+.badge .who{font-size:14px;opacity:.9}
+.badge .role{font-size:clamp(34px,9vw,46px);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:4px 0 6px}
+.badge .card{font-size:15px;font-weight:600}
+.badge .cards{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.badge .cards button{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.badge .cards button.on{background:#fff;color:var(--rc);font-weight:700}
+.badge .note{font-size:13px;margin-top:10px;opacity:.9}
+.roles{display:flex;gap:6px;margin-top:10px;font-size:13px;color:var(--mut);align-items:center;flex-wrap:wrap}
+.roles button{border:0;background:none;text-decoration:underline;color:var(--mut);padding:4px}
+h2{font-size:19px;margin:28px 0 10px;letter-spacing:-.01em}
+h3{font-size:16px;margin:18px 0 6px}
+.kv{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;background:var(--soft);border-radius:12px;padding:14px}
+.kv b{color:var(--rc);font-size:14px;padding-top:2px}
+.kv div{font-size:15px}
+.list{border-top:1px solid var(--line)}
+.list>div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list>div>span:first-child{color:var(--mut);font-size:14px}
+.weak{color:var(--ng)}
+.small{font-size:13px;color:var(--mut)}
+.prep{margin:10px 0 14px}
+.prep label{display:block;font-weight:600;font-size:14px;color:var(--rc)}
+.prep .st2{font-size:16px;margin:4px 0 0;padding:10px 12px;background:var(--soft);border-radius:10px}
+.watch{padding-left:1.4em;margin:0}
+.watch li{padding:8px 0;border-bottom:1px solid var(--line)}
+.watch li.key{font-weight:700}
+textarea,input[type=text]{width:100%;font:16px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:64px;resize:vertical}
+.say{font-weight:700;font-size:17px}
+.lines p{margin:6px 0;padding:10px 12px;background:var(--soft);border-radius:10px;font-weight:600;font-size:15px}
+.dd{border-radius:12px;padding:12px 14px;margin:10px 0}
+.dd>b{display:block;font-size:18px;margin-bottom:4px}
+.dd p{margin:6px 0;font-size:15px}
+.dd span{display:block;font-size:13px;font-weight:700}
+.do{background:var(--good)}.do>b,.do span{color:var(--ok)}
+.dont2{background:var(--bad)}.dont2>b{color:var(--ng)}
+.dont{color:var(--ng);font-size:15px;background:var(--bad);padding:10px 12px;border-radius:10px}
+.stop{margin:22px 0;font-weight:700;color:var(--ng);font-size:14px}
+.core p{margin:8px 0;padding:12px 14px;border-left:4px solid var(--rc);background:var(--soft);border-radius:0 10px 10px 0;font-weight:700}
+.stage{border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+.stage>summary{list-style:none;padding:12px 14px;background:var(--soft);display:flex;justify-content:space-between;gap:10px;font-weight:700;cursor:pointer}
+.stage>summary::-webkit-details-marker{display:none}
+.stage>summary span:last-child{font-weight:400;color:var(--mut);font-size:14px;white-space:nowrap}
+.act{padding:10px 14px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}
+.q{padding:12px 14px;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-bottom:4px;border:1px solid var(--line);color:var(--mut)}
+.tag.must{border-color:var(--a);color:var(--a)}
+.rep{margin-top:8px;border-radius:10px;padding:8px 10px;font-size:15px}
+.rep small{display:block;font-size:13px;font-weight:700}
+.rep.good{background:var(--good)}.rep.good small{color:var(--ok)}
+.rep.bad{background:var(--bad)}.rep.bad small{color:var(--ng)}
+.rep.etc,.rep.next{background:var(--soft)}.rep.etc small,.rep.next small{color:var(--mut)}
+.db{background:var(--hl);color:var(--ink);font-weight:700;border-radius:4px;padding:0 4px;font-size:.9em;white-space:nowrap}
+.push{font-size:14px;color:var(--mut)}
+.timer{margin-top:16px;border:2px solid var(--rc);border-radius:18px;padding:16px}
+.tt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.clock{font-size:clamp(52px,16vw,76px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stg{font-size:20px;font-weight:700;color:var(--rc)}
+.bar{display:grid;grid-template-columns:1fr 2fr 1fr;gap:3px;margin:14px 0 6px;height:14px}
+.bar i{background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.bar i b{position:absolute;inset:0;width:0;background:var(--rc)}
+.bl{display:grid;grid-template-columns:1fr 2fr 1fr;gap:3px;font-size:12px;color:var(--mut)}
+.tbtn{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tbtn button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:700}
+.tbtn .go{background:var(--rc);color:#fff;border-color:var(--rc)}
+.cue{margin-top:12px;padding:12px;border-radius:12px;background:var(--hl);font-weight:700;text-align:center;font-size:18px}
+.obs{width:100%;border-collapse:collapse;font-size:15px}
+.obs td,.obs th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:middle}
+.obs th{font-size:13px;color:var(--mut);font-weight:600}
+.obs td.m{width:52px;text-align:center}
+.mk{width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:18px}
+.mk.o{color:var(--ok);background:var(--good)}.mk.t{color:#b06d00}.mk.x{color:var(--ng);background:var(--bad)}
+.shk label{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:flex-start}
+.shk input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--rc)}
+.fb{margin:8px 0;padding:10px 12px;background:var(--hl);border-radius:10px;font-size:14px;font-weight:600}
+.guide p{margin:6px 0}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:15px}
+.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.tbl th{font-size:13px;color:var(--mut)}
+nav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);margin-top:28px}
+nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav button{border:0;background:none;padding:12px 4px;font-size:15px;color:var(--mut);min-height:50px}
+nav button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--ink)}
+.reset{border:1px solid var(--line);background:none;border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+
+<header><div class="wrap">
+  <div class="hrow"><h1>압박 롤플레잉</h1><div class="seg" id="people"></div></div>
+  <div class="hrow" style="padding-top:0"><div class="seg" id="rounds"></div></div>
+</div></header>
+
+<main class="wrap" id="main"><p>불러오는 중…</p></main>
+
+<nav><div class="wrap">
+  <button data-tab="play" class="on">플레이</button>
+  <button data-tab="guide">진행 안내</button>
+  <button data-tab="tech">대처 기술</button>
+</div></nav>
+
+<script>
+{
+const DATA = /*DATA*/null;
+const PEOPLE = [{name:"강현지",track:"취업",ids:["E-1","E-2"]},{name:"구지은",track:"프리랜서",ids:["F-1","F-2"]},{name:"유하린",track:"창업",ids:["C-1","C-2"]}];
+const ROUNDS = [{p:[0,1,2],card:"E-1"},{p:[1,2,0],card:"F-1"},{p:[2,0,1],card:"C-1"},{p:[0,1,2],card:"E-2"},{p:[1,2,0],card:"F-2"},{p:[2,0,1],card:"C-2"}];
+const RN = ["수행자","압박자","관찰자"], RC = ["var(--p)","var(--a)","var(--o)"];
+const CARD = Object.fromEntries(DATA.cards.map(c=>[c.id,c]));
+const store = {get(k,d){try{const v=localStorage.getItem("rp3:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("rp3:"+k,JSON.stringify(v))}catch(e){}}};
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = s => esc(s).replace(/\[돌발\]/g,'<span class="db">돌발</span>').replace(/\n/g,"<br>");
+let st = {me:store.get("me",0), round:store.get("round",0), tab:"play", roleOverride:null};
+
+function roleOf(me,r){return ROUNDS[r].p.indexOf(me)}
+function performer(r){return PEOPLE[ROUNDS[r].p[0]]}
+function curCard(){return CARD[ROUNDS[st.round].card]}
+
+function head(){
+  document.getElementById("people").innerHTML = PEOPLE.map((p,i)=>`<button class="chip ${i===st.me?"on":""}" data-me="${i}">${esc(p.name)}</button>`).join("");
+  document.getElementById("rounds").innerHTML = ROUNDS.map((r,i)=>`<button class="chip ${i===st.round?"on":""}" data-round="${i}">${i+1}R ${RN[roleOf(st.me,i)].slice(0,2)}</button>`).join("");
+}
+
+function badge(role,c){
+  const names = ROUNDS[st.round].p.map((pi,k)=>`${RN[k]} ${esc(PEOPLE[pi].name)}`).join(" · ");
+  return `<div class="badge" style="--rc:${RC[role]}"><div class="who">${esc(PEOPLE[st.me].name)} · ${st.round+1}라운드 / 6</div><div class="role">${RN[role]}</div><div class="card">${c.id} ${esc(c.track)} · ${esc(c.title)}</div><div class="note">${names}</div></div>
+  <div class="roles"><button data-ovr="1">결석자 대신하기 (역할 바꾸기)</button></div>`;
+}
+
+function summary(rows){return `<h2>① 30초 요약</h2><div class="kv">${rows.map(([k,v])=>`<b>${k}</b><div>${fmt(v)}</div>`).join("")}</div>`}
+function dataSec(c,mine){
+  const t = c.data_title.replace(/^내 /,"");
+  return `<h2>② ${mine?esc(c.data_title):"수행자의 "+esc(t)}</h2><div class="list">${c.data.map(([k,v])=>`<div><span>${esc(k)}</span><span class="${v.includes("약점")?"weak":""}">${fmt(v)}</span></div>`).join("")}</div>${mine?`<p class="small">${esc(c.data_note)}</p>`:""}`;
+}
+const TECHMAP = Object.fromEntries(DATA.tech.map(t=>[t[0],t]));
+
+function performerView(c){
+  const dos = c.techs.map(n=>[n,TECHMAP[n]?TECHMAP[n][1]:""]).concat([["막히면","\"잠시 생각을 정리하고 답하겠습니다.\""]]);
+  const donts = c.dont.split(" · ");
+  return summary([["상황",c.short],["나는",c.me],["상대는",c.opp],["목표",c.goal]])
+  + dataSec(c,true)
+  + `<h2>③ Do / Don't</h2><p class="small">스크립트는 없습니다. 압박자의 질문을 듣고 답하세요.</p>
+  <div class="dd do"><b>Do</b>${dos.map(([n,ex])=>`<p><span>${esc(n)}</span>${esc(ex)}</p>`).join("")}</div>
+  <div class="dd dont2"><b>Don't</b>${donts.map(d=>`<p>${esc(d)}</p>`).join("")}</div>
+  <p class="stop">힘들면 언제든 '정지'라고 말하세요. 압박자는 즉시 멈춥니다.</p>`;
+}
+
+function pressView(c){
+  const rep = r => {const lab={good:"○ 잘 답하면",bad:"△ 흔들리면",etc:"▷ 그 밖에",next:"→"}[r.k];return `<div class="rep ${r.k}"><small>${lab} (${esc(r.cond)})</small>${fmt(r.reply)}</div>`};
+  return summary([["상황",c.short],["나는",c.opp],["내 목표",c.p_goal],["금지",c.p_ban+" · '정지'가 들리면 즉시 멈춤"]])
+  + dataSec(c,false)
+  + `<h2>③ 스크립트</h2><p class="small">관찰자가 "2단계", "3단계"를 알려 주면 넘어갑니다. ★필수만 해도 충분. <span class="db">돌발</span> = 꼭 한 번씩.</p>
+  <h3>핵심 대사 3줄</h3><div class="core">${c.p_core.map(t=>`<p>${fmt(t)}</p>`).join("")}</div>
+  ${c.flow.map(s=>`<details class="stage" open><summary><span>${esc(s.name)}</span><span>${esc(s.time)}</span></summary><div class="act">연기: ${fmt(s.act)}</div>
+    ${s.qs.map(q=>`<div class="q"><span class="tag ${q.must?"must":""}">${q.must?"★ 필수":"선택"}</span><div class="say">${fmt(q.say)}</div>${q.reps.map(rep).join("")}</div>`).join("")}</details>`).join("")}
+  <h3>막히면</h3><p class="push">${DATA.push.map(esc).join("  ")}</p>
+  <h3>끝내기</h3><div class="core"><p>${fmt(c.release)}</p></div>
+  <p class="small">2차: 관찰자가 알려 준 '가장 흔들린 질문'을 원래 자리에서 한 번 더.</p>`;
+}
+
+function obsView(c){
+  const items = DATA.obsCommon.concat(c.obs);
+  const qs = []; c.flow.forEach(s=>s.qs.forEach(q=>qs.push([s.n,(q.say.startsWith("앞에서")?"마지막 질문 (한 문장 / 30초 요약 요구)":q.say.replace(/\s*\[돌발\]/g,""))])));
+  return summary([["상황",c.short],["수행자는",c.me],["압박자는",c.opp],["수행자 목표",c.goal]])
+  + dataSec(c,false)
+  + `<h2>③ 스크립트</h2><div class="timer" id="timer"></div>
+  <h3>이것만 보세요</h3><p class="small">1~3 모든 카드 공통 · 4~6 이 카드 핵심</p>
+  <ol class="watch">${items.map((t,i)=>`<li class="${i>2?"key":""}">${esc(t)}</li>`).join("")}</ol>
+  <h3>압박자 질문 목록</h3><p class="small">가장 흔들린 질문 하나를 기억해 두세요.</p>
+  <div class="list">${qs.map(([n,q])=>`<div><span>${n}단계</span><span>${esc(q)}</span></div>`).join("")}</div>
+  <h3>피드백 (2분) — 이 틀대로 말하기</h3><div class="fb">사람이 아니라 '행동'을 말하기<br>X "자신감이 없어 보였어요." → O "두 번째 질문에서 '아 그게…'로 시작했어요."</div>
+  <div class="lines"><p>좋았던 점: "○○ 질문에서 ○○ 한 게 좋았어요."</p><p>바꿀 점: "2차에서는 ○○ 해 보세요."</p><p>가장 흔들린 질문: "○단계의 '○○' 질문이요."</p></div>
+  <p class="small">2차가 끝나면 '1차와 달라진 점'을 한 가지 말해 주세요.</p>`;
+}
+
+// ---- timer (observer)
+let T = {run:false, t0:0, acc:0, pass:1, cue:"", fired:{}}, tick=null, actx=null;
+function beep(n){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+i*.25;o.start(s);o.stop(s+.15)}}catch(e){}try{navigator.vibrate&&navigator.vibrate(n>2?[300,100,300]:300)}catch(e){}}
+function sec(){return Math.min(240,(T.acc+(T.run?Date.now()-T.t0:0))/1000)}
+function drawTimer(){
+  const el=document.getElementById("timer"); if(!el) return;
+  const s=sec(), stg=s<60?1:s<180?2:3, left=240-s;
+  [[60,"2단계입니다",2],[180,"3단계입니다",2],[240,"끝! 압박 해제",3]].forEach(([t,msg,n])=>{if(s>=t&&!T.fired[t]){T.fired[t]=1;T.cue=msg;beep(n)}});
+  if(s>=240&&T.run){T.acc=240000;T.run=false}
+  const fill=[Math.min(s,60)/60,Math.max(0,Math.min(s-60,120))/120,Math.max(0,s-180)/60];
+  el.innerHTML=`<div class="tt"><div class="clock">${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,"0")}</div><div class="stg">${T.pass}차 · ${s>=240?"끝":stg+"단계"}</div></div>
+  <div class="bar">${fill.map(f=>`<i><b style="width:${f*100}%"></b></i>`).join("")}</div><div class="bl"><span>1단계 몸풀기</span><span>2단계 압박</span><span>3단계 시간</span></div>
+  ${T.cue?`<div class="cue">${T.cue}</div>`:""}
+  <div class="tbtn"><button class="go" data-t="go">${T.run?"일시정지":s>0&&s<240?"계속":"시작"}</button><button data-t="reset">처음으로</button><button data-t="pass">${T.pass===1?"2차로":"1차로"}</button></div>`;
+}
+function tctl(a){
+  if(a==="go"){if(T.run){T.acc+=Date.now()-T.t0;T.run=false}else{if(sec()>=240){T.acc=0;T.fired={};T.cue=""}T.t0=Date.now();T.run=true;beep(1)}}
+  if(a==="reset"||a==="pass"){T.run=false;T.acc=0;T.fired={};T.cue="";if(a==="pass")T.pass=T.pass===1?2:1}
+  drawTimer();
+}
+
+function play(){
+  const c=curCard(), role=st.roleOverride??roleOf(st.me,st.round), key=`r${st.round}:${c.id}`;
+  const body=[performerView,pressView,obsView][role](c,key);
+  const ovr = st.roleOverride!=null ? "" : "";
+  return `<div style="--rc:${RC[role]}">${badge(role,c)}${ovr}${body}</div>`;
+}
+function guide(){
+  const rows=ROUNDS.map((r,i)=>`<tr><td>${i+1}R</td>${r.p.map(pi=>`<td>${esc(PEOPLE[pi].name)}</td>`).join("")}<td>${r.card}</td></tr>`).join("");
+  return `<h2>오늘의 목표</h2><p>잘하는 것이 아니라, '내가 어디서 흔들리는지 확인하고, 대처 틀을 한 번 써 보는 것'입니다.</p>
+  <h2>라운드 순서 (6라운드 · 각자 수행자 2번)</h2><div class="tbl"><table><thead><tr><th></th><th>수행자</th><th>압박자</th><th>관찰자</th><th>카드</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <h2>진행 시간표 (약 75분)</h2><div class="list">${[["시작 전 5분","내 이름을 누르고 6라운드의 내 역할 확인. 안전 수칙 같이 읽기."],["1차 4분","관찰자 타이머: 시작 → 1:00 '2단계' → 3:00 '3단계' → 4:00 '끝'. ★필수 질문만 해도 충분."],["피드백 2분","관찰자: 좋았던 점 1개 · 바꿀 점 1개 · 가장 흔들린 질문"],["2차 4분","같은 카드로 다시. 압박자는 가장 흔들린 질문을 원래 자리에서 한 번 더. 수행자는 바꿀 점 1가지만."],["교대 1분","압박자 해제 멘트 → 박수 → 다음 라운드 (라운드당 약 11분 × 6)"],["마무리 3분","'세 역할 중 가장 어려웠던 것과 이유' 한 줄씩 → 사전사후설문"]].map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join("")}</div>
+  <h2>역할 3가지</h2><div class="kv" style="--rc:var(--ink)"><b style="color:var(--p)">수행자</b><div>스크립트 없이 질문에 답합니다. 30초 요약, 가상 자료, Do/Don't만 읽으면 됩니다.</div><b style="color:var(--a)">압박자</b><div>대사로 질문하고, 답을 끝까지 들은 뒤 ○/△ 줄로 이어 말합니다. 시간은 신경 쓰지 않습니다.</div><b style="color:var(--o)">관찰자</b><div>타이머를 맡고, 관찰 항목을 보고, 피드백합니다.</div></div>
+  <p class="small">수행자 화면과 압박자 화면은 서로 보여 주지 않습니다.</p>
+  <h2>안전 수칙</h2><div class="guide">${DATA.safety.map(t=>`<p>${esc(t)}</p>`).join("")}</div>`;
+}
+function tech(){
+  return `<h2>대처 기술 6가지</h2>${DATA.tech.map(([n,w,ex,warn])=>`<h3>${esc(n)}</h3><p style="margin:0 0 4px">${esc(w)}</p><div class="lines"><p>${esc(ex)}</p></div><p class="small">주의: ${esc(warn)}</p>`).join("")}
+  <h2>막혔을 때 쓰는 문장</h2><div class="list">${DATA.save.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>
+  <h2>압박자가 막혔을 때</h2><p class="push">${DATA.push.map(esc).join("  ")}</p>`;
+}
+function render(){
+  head();
+  const m=document.getElementById("main");
+  m.innerHTML = st.tab==="play"?play():st.tab==="guide"?guide():tech();
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===st.tab));
+  clearInterval(tick); if(document.getElementById("timer")){drawTimer();tick=setInterval(()=>{if(T.run)drawTimer()},250)}
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const d=b.dataset;
+  if(d.me!=null){st.me=+d.me;st.roleOverride=null;store.set("me",st.me);render()}
+  else if(d.round!=null){st.round=+d.round;st.roleOverride=null;store.set("round",st.round);render();scrollTo(0,0)}
+  else if(d.tab){st.tab=d.tab;render();scrollTo(0,0)}
+  else if(d.ovr){const cur=st.roleOverride??roleOf(st.me,st.round);st.roleOverride=(cur+1)%3;render()}
+  else if(d.t){tctl(d.t)}
+});
+render();
+}
+</script>

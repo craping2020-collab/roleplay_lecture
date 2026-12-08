@@ -1,0 +1,367 @@
+<meta charset="utf-8">
+<title>압박 롤플레잉 카드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom tool, used live on phones
+   IDEA a lanyard role badge: each role has its own colour and only sees its own card
+   PICTURE the badge header (name, role, round) and, for the observer, a large 4-minute stage timer
+   COLOUR white ground, ink; role colours blue (수행자), vermilion (압박자), green (관찰자)
+   TYPE IBM Plex Sans KR for everything
+   LAYOUT one column max 640px; sticky top bar with person + round, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111316);--ink:light-dark(#15181d,#eceef2);--mut:light-dark(#5b6270,#a3a9b5);--line:light-dark(#dfe3ea,#2b3038);--soft:light-dark(#f4f6f9,#1a1d22);--p:light-dark(#1f4fd1,#7d9bff);--a:light-dark(#d93a1f,#ff7a5c);--o:light-dark(#0f7d56,#4fd49f);--good:light-dark(#e8f5ee,#14291f);--bad:light-dark(#fdecea,#33191a);--ok:light-dark(#11713f,#6fdc9c);--ng:light-dark(#b3261e,#ff8a80);--hl:light-dark(#fff4c2,#3a3212)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.hrow{display:flex;gap:8px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.hrow h1{font-size:16px;margin:0;flex:1;white-space:nowrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 11px;font-size:14px;min-height:38px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.badge{margin-top:16px;border-radius:18px;padding:18px 18px 16px;color:#fff;background:var(--rc)}
+.badge .who{font-size:14px;opacity:.9}
+.badge .role{font-size:clamp(34px,9vw,46px);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:4px 0 6px}
+.badge .card{font-size:15px;font-weight:600}
+.badge .cards{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.badge .cards button{border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.badge .cards button.on{background:#fff;color:var(--rc);font-weight:700}
+.badge .note{font-size:13px;margin-top:10px;opacity:.9}
+.roles{display:flex;gap:6px;margin-top:10px;font-size:13px;color:var(--mut);align-items:center;flex-wrap:wrap}
+.roles button{border:0;background:none;text-decoration:underline;color:var(--mut);padding:4px}
+h2{font-size:19px;margin:28px 0 10px;letter-spacing:-.01em}
+h3{font-size:16px;margin:18px 0 6px}
+.kv{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;background:var(--soft);border-radius:12px;padding:14px}
+.kv b{color:var(--rc);font-size:14px;padding-top:2px}
+.kv div{font-size:15px}
+.list{border-top:1px solid var(--line)}
+.list>div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list>div>span:first-child{color:var(--mut);font-size:14px}
+.weak{color:var(--ng)}
+.small{font-size:13px;color:var(--mut)}
+.prep{margin:10px 0 14px}
+.prep label{display:block;font-weight:600;font-size:14px;color:var(--rc)}
+.prep .st2{font-size:16px;margin:4px 0 0;padding:10px 12px;background:var(--soft);border-radius:10px}
+.watch{padding-left:1.4em;margin:0}
+.watch li{padding:8px 0;border-bottom:1px solid var(--line)}
+.watch li.key{font-weight:700}
+textarea,input[type=text]{width:100%;font:16px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:64px;resize:vertical}
+.say{font-weight:700;font-size:17px}
+.lines p{margin:6px 0;padding:10px 12px;background:var(--soft);border-radius:10px;font-weight:600;font-size:15px}
+.dd{border-radius:12px;padding:12px 14px;margin:10px 0}
+.dd>b{display:block;font-size:18px;margin-bottom:4px}
+.dd p{margin:6px 0;font-size:15px}
+.dd span{display:block;font-size:13px;font-weight:700}
+.do{background:var(--good)}.do>b,.do span{color:var(--ok)}
+.dont2{background:var(--bad)}.dont2>b{color:var(--ng)}
+.dont{color:var(--ng);font-size:15px;background:var(--bad);padding:10px 12px;border-radius:10px}
+.stop{margin:22px 0;font-weight:700;color:var(--ng);font-size:14px}
+.core p{margin:8px 0;padding:12px 14px;border-left:4px solid var(--rc);background:var(--soft);border-radius:0 10px 10px 0;font-weight:700}
+.stage{border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden}
+.stage>summary{list-style:none;padding:12px 14px;background:var(--soft);display:flex;justify-content:space-between;gap:10px;font-weight:700;cursor:pointer}
+.stage>summary::-webkit-details-marker{display:none}
+.stage>summary span:last-child{font-weight:400;color:var(--mut);font-size:14px;white-space:nowrap}
+.act{padding:10px 14px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line)}
+.q{padding:12px 14px;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-bottom:4px;border:1px solid var(--line);color:var(--mut)}
+.tag.must{border-color:var(--a);color:var(--a)}
+.rep{margin-top:8px;border-radius:10px;padding:8px 10px;font-size:15px}
+.rep small{display:block;font-size:13px;font-weight:700}
+.rep.good{background:var(--good)}.rep.good small{color:var(--ok)}
+.rep.bad{background:var(--bad)}.rep.bad small{color:var(--ng)}
+.rep.etc,.rep.next{background:var(--soft)}.rep.etc small,.rep.next small{color:var(--mut)}
+.db{background:var(--hl);color:var(--ink);font-weight:700;border-radius:4px;padding:0 4px;font-size:.9em;white-space:nowrap}
+.push{font-size:14px;color:var(--mut)}
+.timer{margin-top:16px;border:2px solid var(--rc);border-radius:18px;padding:16px}
+.tt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.clock{font-size:clamp(52px,16vw,76px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stg{font-size:20px;font-weight:700;color:var(--rc)}
+.bar{display:grid;grid-template-columns:1fr 2fr 1fr;gap:3px;margin:14px 0 6px;height:14px}
+.bar i{background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.bar i b{position:absolute;inset:0;width:0;background:var(--rc)}
+.bl{display:grid;grid-template-columns:1fr 2fr 1fr;gap:3px;font-size:12px;color:var(--mut)}
+.tbtn{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tbtn button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:700}
+.tbtn .go{background:var(--rc);color:#fff;border-color:var(--rc)}
+.cue{margin-top:12px;padding:12px;border-radius:12px;background:var(--hl);font-weight:700;text-align:center;font-size:18px}
+.obs{width:100%;border-collapse:collapse;font-size:15px}
+.obs td,.obs th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left;vertical-align:middle}
+.obs th{font-size:13px;color:var(--mut);font-weight:600}
+.obs td.m{width:52px;text-align:center}
+.mk{width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:18px}
+.mk.o{color:var(--ok);background:var(--good)}.mk.t{color:#b06d00}.mk.x{color:var(--ng);background:var(--bad)}
+.shk label{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:flex-start}
+.shk input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--rc)}
+.fb{margin:8px 0;padding:10px 12px;background:var(--hl);border-radius:10px;font-size:14px;font-weight:600}
+.guide p{margin:6px 0}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:15px}
+.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.tbl th{font-size:13px;color:var(--mut)}
+nav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);margin-top:28px}
+nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav button{border:0;background:none;padding:12px 4px;font-size:15px;color:var(--mut);min-height:50px}
+nav button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--ink)}
+.reset{border:1px solid var(--line);background:none;border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mut);margin-top:10px}
+.tip{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px;border-left:4px solid var(--rc)}
+.okc{color:var(--ok)}.ngc{color:var(--ng)}.mid{color:#b06d00}
+h2 small{font-size:13px;font-weight:400;color:var(--mut);margin-left:6px}
+.ans{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.ans b{display:block;color:var(--rc);font-size:14px;margin-bottom:2px}
+.ans p{margin:0;font-size:16px;font-weight:600}
+.gloss{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--hl)}
+.gloss p{margin:4px 0;font-size:14px}.gloss span{font-weight:700;margin-right:6px}
+.prepbox{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.prepbox>summary{padding:12px 0;font-weight:700;cursor:pointer}
+.jump{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,104px));z-index:4;background:var(--bg);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 0}
+.jump button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 4px;font-weight:700;min-height:44px}
+.jump small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.stg2{scroll-margin-top:calc(var(--hh,104px) + 72px)}
+.qc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.opt{margin:8px 0}.opt>summary{cursor:pointer;color:var(--mut);font-size:14px;padding:6px 0}
+.passbar{margin:10px 0;font-size:14px;color:var(--mut)}
+.rec .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sn{display:block;font-size:12px;color:var(--mut)}
+.bs{display:flex;gap:4px}
+.rb{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:17px}
+.rb.o.on{background:var(--good);color:var(--ok);border-color:var(--ok)}
+.rb.t.on{background:var(--hl);color:#b06d00;border-color:#b06d00}
+.rb.x.on{background:var(--bad);color:var(--ng);border-color:var(--ng)}
+.fbbox{border:2px solid var(--rc);border-radius:14px;padding:6px 14px 10px}
+.fbline{padding:10px 0 4px;font-size:17px;font-weight:700}
+.fbline small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.fq{display:block;font-size:15px;font-weight:600;margin-top:2px}
+#rounds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#rounds::-webkit-scrollbar{display:none}
+#rounds .chip{flex:none;white-space:nowrap;font-size:13px;padding:5px 11px;min-height:36px}
+.steps{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:6px}
+.steps li{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600}
+.steps b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--rc);color:var(--bg);font-size:14px}
+.big{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:var(--hl);font-size:18px;font-weight:700;text-align:center}
+.ban{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--bad);color:var(--ng);font-size:14px;font-weight:700}
+.next{display:block;width:100%;margin:28px 0 8px;padding:16px;border-radius:14px;border:0;background:var(--rc);color:#fff;font-size:17px;font-weight:700;text-align:center}
+.next.done{background:var(--soft);color:var(--mut)}
+.hint{font-size:14px;font-weight:400;color:var(--mut)}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
+.pchips button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;min-height:34px;text-align:left}
+.pchips button.on{border-color:var(--rc);color:var(--rc);font-weight:700}
+.pick{margin-top:24px}.pick button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:10px 0;padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:20px}
+.pick span{font-size:14px;color:var(--mut)}
+</style>
+
+<header><div class="wrap">
+  <div class="hrow"><h1>압박 롤플레잉</h1><div class="seg" id="people"></div></div>
+  <div class="hrow" style="padding-top:0"><div class="seg" id="rounds"></div></div>
+</div></header>
+
+<main class="wrap" id="main"><p>불러오는 중…</p></main>
+
+<nav><div class="wrap">
+  <button data-tab="play" class="on">플레이</button>
+  <button data-tab="guide">진행 안내</button>
+  <button data-tab="tech">대처 기술</button>
+</div></nav>
+
+<script>
+{
+const DATA = {"cards": [{"id": "E-1", "track": "취업", "title": "이력서 약점 압박면접", "short": "중견 IT서비스 기업 '(가상) 한빛플랫폼' 서비스 운영 직무 1차 면접. 면접관 1명과 1:1.", "me": "가상 지원자 (본인 이름 사용 가능) · 지원 직무: 서비스 운영(고객 문의·커뮤니티 운영)", "opp": "서비스운영팀 실무팀장. 표정이 굳어 있고 칭찬하지 않는다. 이력서의 약점을 계속 묻는다.", "goal": "약점을 인정하되 변명하지 않고, 지원 직무와 연결해 마무리한다.", "techs": ["멈춤", "인정+전환", "결론 먼저"], "data_title": "내 가상 이력서", "data": [["학력", "○○대학교 만화콘텐츠 전공 졸업 (2024.02)  ← 약점: 전공과 지원 직무가 다름"], ["경력 ①", "웹툰 스튜디오 어시스턴트 (2024.03~2024.11, 9개월) · 담당 작품 연재 종료로 퇴사"], ["경력 ②", "게임사 QA 계약직 (2025.01~2025.08, 8개월) · 계약 만료 · 버그 리포트 월 평균 120건 작성\n← 약점: 1년 미만 경력 2회"], ["공백", "2025.09~2026.04 (8개월)  ← 약점: 경력 공백"], ["공백 기간 활동", "컴퓨터활용능력 1급 취득 (2026.03) · 인디게임 디스코드 커뮤니티 운영진 (회원 약 1,200명 · 공지 작성, 신고 처리)"]], "data_note": "※ 본인 이력서로 바꿔 써도 됩니다. 단, 약점 1개 이상은 남겨 두세요.", "expect": "자기소개 · 약점(공백·짧은 경력·전공)의 이유 · 공백 기간에 한 일 · 왜 당신을 뽑아야 하나", "prep": [["인정", "\"네, __________________이 있었습니다.\""], ["배운 점", "\"그 기간에 __________________을 했고, __________________을 배웠습니다.\""], ["직무 연결", "\"그래서 서비스 운영에서 __________________을 하겠습니다.\""], ["왜 나인가\n(한 문장)", "\"저는 __________________ 경험이 있어서 __________________을 바로 할 수 있습니다.\""]], "dont": "남 탓(\"회사 사정이 안 좋아서…\") · 거짓 과장 · \"죄송합니다, 제가 부족해서…\" 반복", "p_goal": "상대가 '약점 인정 → 직무 연결'을 연습할 수 있게 약점을 정확히 묻는 것. 이기는 게 아닙니다.", "p_ban": "외모·나이·가족·출신 지역 질문, 인신공격 금지", "p_core": ["1단계: \"1분 안에 자기소개 부탁드립니다.\"", "2단계: \"1년 못 채운 경력이 두 번, 공백도 8개월이네요. 이유가 뭡니까?\"", "3단계: \"한 문장으로만 말해 보세요.\" → 5초 침묵"], "release": "\"여기까지 하겠습니다. 수고하셨습니다.\" — 팔짱을 풀고 웃으며 역할에서 벗어난다.", "obs": ["약점을 인정했다 (변명·남 탓 없이)", "약점을 지원 직무와 연결했다", "5초 침묵 뒤에도 차분히 정리했다"], "flow": [{"n": 1, "name": "1단계 · 몸풀기", "time": "0:00~1:00", "act": "보통 속도, 눈을 맞추며. 메모하며 듣는다.", "qs": [{"must": true, "say": "\"안녕하세요, 앉으세요. 1분 안에 자기소개 부탁드립니다.\"", "reps": [{"k": "good", "cond": "1분 안에 끝내면", "reply": "\"네.\" (짧게 받고 다음 질문)"}, {"k": "bad", "cond": "1분을 넘기면", "reply": "\"조금 짧게 부탁드립니다.\""}]}, {"must": false, "say": "\"이력서 경험 중 서비스 운영과 가장 가까운 걸 하나만 말씀해 주세요.\"", "reps": [{"k": "good", "cond": "구체적으로 말하면", "reply": "\"알겠습니다.\""}, {"k": "bad", "cond": "막연하게 말하면", "reply": "\"언제, 무엇을 하셨는지 구체적으로요.\""}]}]}, {"n": 2, "name": "2단계 · 약점 압박", "time": "1:00~3:00", "act": "이력서를 넘기며 표정을 굳힌다. 한숨 1회 [돌발]", "qs": [{"must": true, "say": "\"1년을 못 채운 경력이 두 번이고, 8개월 공백도 있네요. 이유가 뭡니까?\"", "reps": [{"k": "good", "cond": "인정하고 배운 점을 말하면", "reply": "조금 부드럽게: \"그럼 앞으로는 어떻게 하실 건가요?\""}, {"k": "bad", "cond": "변명하거나 남 탓을 하면", "reply": "\"그건 본인 책임 아닌가요?\""}, {"k": "etc", "cond": "말문이 막혀 굳으면", "reply": "5초 기다린 뒤 \"천천히 말씀하셔도 됩니다.\" (더 몰아붙이지 않는다)"}]}, {"must": true, "say": "\"그럼에도 저희가 지원자를 뽑아야 하는 이유가 뭡니까?\"", "reps": [{"k": "good", "cond": "근거(경험·숫자)를 들어 말하면", "reply": "\"알겠습니다.\""}, {"k": "bad", "cond": "\"열심히 하겠습니다\"처럼 막연하면", "reply": "\"다른 지원자도 다 그렇게 말합니다.\" [돌발]"}]}, {"must": false, "say": "\"그 공백 기간에 직무 관련해서 실제로 하신 건 뭐죠?\"", "reps": [{"k": "good", "cond": "활동을 구체적으로 말하면", "reply": "\"알겠습니다.\""}, {"k": "bad", "cond": "\"그냥 쉬었습니다\"면", "reply": "\"그럼 지금 바로 일할 준비가 됐다는 근거는요?\""}]}]}, {"n": 3, "name": "3단계 · 시간 압박", "time": "3:00~4:00", "act": "팔짱을 낀다. 말을 짧게.", "qs": [{"must": true, "say": "앞에서 흔들렸다면 → \"변명처럼 들리네요. 한 문장으로만 말해 보세요. 직접 한 일이 뭐죠?\"\n앞에서 잘했다면 → \"좋습니다. 마지막으로, 본인을 뽑아야 할 이유를 한 문장으로 말해 보세요.\"", "reps": [{"k": "next", "cond": "답을 들은 뒤", "reply": "무표정으로 5초 침묵 [돌발] → \"알겠습니다.\" 로 끝"}]}]}]}, {"id": "E-2", "track": "취업", "title": "면접 후반 조건·태도 압박", "short": "'(가상) 한빛플랫폼' 최종 면접 후반부. 인사팀장이 근무 조건·이직 사유·입사 의지를 빠르게 확인.", "me": "가상 지원자 · 현재 콘텐츠 에이전시 계약직 재직 중 · 다른 회사 최종 전형도 진행 중", "opp": "인사팀장. 말이 빠르고 짧으며 시계를 자주 본다. 조건을 바로 수락하면 진심인지 되묻는다.", "goal": "솔직하되 신중하게 답하고, 조건은 확인한 뒤 답하며, 입사 의지를 한 문장으로 전달한다.", "techs": ["되묻기", "범위 설정", "결론 먼저"], "data_title": "내 상황 (가상)", "data": [["현 직장", "콘텐츠 에이전시 운영 계약직 6개월차 · 2026.12.31 계약 만료 예정"], ["이직 사유(사실)", "계약 만료 예정 + 운영 업무를 정규직으로 길게 하고 싶음"], ["다른 회사", "B사 최종 면접 완료, 2주 후 결과 발표"], ["입사 가능일", "인수인계 2주 필요 → 합격 통보 후 약 3주 뒤"], ["공고의 조건", "연봉 3,200만 원 · '성수기(3~5월) 연장근무 있음'"], ["아직 모르는 것", "연장근무 빈도, 연장근로수당 지급 방식, 보상휴가 운영"]], "data_note": "※ 13주차 연결: 야근 질문에 \"가능합니다\"로만 끝내지 말고 연장근로수당·보상휴가를 정중히 확인해도 됩니다.", "expect": "지원 이유 · 야근·연봉 조건 수용 여부 · 이직 사유 · 입사 가능일 · 다른 회사에 붙으면?", "prep": [["조건 질문에\n되물을 말", "\"가능합니다. 다만 __________________을 여쭤봐도 될까요?\""], ["이직 사유", "\"__________________ 때문에 이직을 결심했습니다.\" (전 직장 비난 없이)"], ["입사 가능일", "\"합격 통보 후 ______주 뒤부터 가능합니다. 인수인계가 __________ 필요합니다.\""], ["입사 의지\n(한 문장)", "\"다른 회사 결과도 기다리고 있지만, __________________ 때문에 이 회사가 1순위입니다.\""]], "dont": "전 직장 비난 · 거짓말(\"다른 데는 지원 안 했습니다\") · 확인 없이 바로 \"다 괜찮습니다\"", "p_goal": "상대가 '조건 확인(되묻기)'과 '솔직한 입사 의지'를 연습하게 만드는 것.", "p_ban": "나이·결혼·출산 계획·가족·출신 지역 질문, 인신공격 금지", "p_core": ["1단계: \"지원 이유를 짧게 다시 정리해 주세요.\"", "2단계: \"야근이 잦고 연봉은 평균보다 낮습니다. 그래도 가능하시겠어요?\"", "3단계: \"다른 회사 붙으면 거기 가실 거잖아요? 1분 안에요.\""], "release": "\"질문이 다소 날카로웠습니다. 여기까지 하겠습니다.\" — 웃으며 역할에서 벗어난다.", "obs": ["조건을 바로 수락하지 않고 되물어 확인했다", "전 직장을 비난하지 않았다", "입사 의지를 거짓 없이 한 문장으로 말했다"], "flow": [{"n": 1, "name": "1단계 · 몸풀기", "time": "0:00~1:00", "act": "표정은 중립. 메모하며 듣는다.", "qs": [{"must": true, "say": "\"저희 회사에 지원한 이유를 다시 한 번 짧게 정리해 주세요.\"", "reps": [{"k": "good", "cond": "짧게 핵심을 말하면", "reply": "\"네.\""}, {"k": "bad", "cond": "길어지면", "reply": "\"핵심만 말씀해 주세요.\""}]}]}, {"n": 2, "name": "2단계 · 약점 압박", "time": "1:00~3:00", "act": "말을 빠르게. 시계를 보며 \"시간이 없는데요\" 1회 [돌발]", "qs": [{"must": true, "say": "\"저희는 성수기에 야근이 잦고, 연봉은 업계 평균보다 낮습니다. 그래도 가능하시겠어요?\"", "reps": [{"k": "good", "cond": "조건을 되물으면", "reply": "조금 부드럽게: \"좋은 질문이네요. 성수기엔 주 2~3회 정도이고, 수당은 규정대로 나갑니다.\""}, {"k": "bad", "cond": "바로 \"네, 괜찮습니다\"면", "reply": "\"너무 쉽게 답하시는데, 진심인가요?\" [돌발]"}, {"k": "etc", "cond": "표정이 굳거나 언짢아하면", "reply": "\"질문이 불편하셨나요?\""}]}, {"must": true, "say": "\"지금 직장을 그만두려는 진짜 이유가 뭡니까?\"", "reps": [{"k": "good", "cond": "사실대로 짧게 말하면", "reply": "\"알겠습니다.\""}, {"k": "bad", "cond": "전 직장 불만을 말하면", "reply": "\"그럼 저희 회사에서도 불만이 생기면 나가시겠네요?\""}]}, {"must": false, "say": "\"입사 가능일은 언제죠? 한 달 이상은 곤란합니다.\"", "reps": [{"k": "good", "cond": "날짜와 이유를 말하면", "reply": "\"3주면 괜찮습니다.\""}, {"k": "bad", "cond": "모호하게 말하면", "reply": "\"정확한 날짜로 말씀해 주세요.\""}]}]}, {"n": 3, "name": "3단계 · 시간 압박", "time": "3:00~4:00", "act": "답변 중간에 한 번 끊는다: \"시간이 없는데요, 결론만요.\" [돌발]", "qs": [{"must": true, "say": "\"다른 회사에 합격하면 거기 가실 거잖아요? 솔직히 말해 보세요. 1분 안에 답하세요.\"", "reps": [{"k": "good", "cond": "솔직하게, 결론부터 말하면", "reply": "\"알겠습니다.\" 로 끝"}, {"k": "bad", "cond": "거짓말하거나 피하면", "reply": "\"다른 데는 안 보셨다는 거죠? …알겠습니다.\" 로 끝"}]}]}]}, {"id": "C-1", "track": "창업", "title": "데모데이 질의 · 시장과 경쟁", "short": "초기 스타트업 데모데이(투자유치 설명회). 2분 발표를 마친 대표에게 투자심사위원이 4분간 질의.", "me": "스타트업 대표 · 아이템: '(가상) 팀메이트' — 대학생 팀플의 역할·마감·기여도 관리 앱", "opp": "VC 투자심사위원. 숫자와 출처를 집요하게 묻는다. 무례하지는 않지만 칭찬하지 않는다.", "goal": "근거와 가정을 구분해 말하고, 모르는 것은 인정하되 검증 계획으로 연결한다.", "techs": ["멈춤", "되묻기", "인정+전환"], "data_title": "내 가상 사업 카드", "data": [["문제", "대학생 팀플에서 역할 분담·마감 관리가 안 되고, 무임승차 갈등이 생긴다."], ["해결", "과제별 역할·마감·작업 기록을 자동 정리하고, 교수 제출용 '기여도 리포트'를 만들어 준다."], ["현재 지표", "베타 사용자 320명(3개 대학) · 주간 활성 140명 · 유료 사용자 0명"], ["시장 규모", "1,200억 원  ← 약점: 자체 추정 (대학생 200만 명 × 연 6만 원 가정)"], ["1차 목표 시장", "수도권 대학 팀플 수강생 약 20만 명 → 연 약 120억 원 (가정)"], ["경쟁", "범용 협업툴(대기업·글로벌 서비스), 단체 메신저방, 공유 문서"], ["차별점", "교수·조교 평가용 기여도 리포트 — 범용 협업툴에는 없는 기능"]], "data_note": "※ 본인 창업 아이템으로 같은 칸을 채워 바꿔 써도 됩니다.", "expect": "문제를 한 문장으로 · 고객 수 · 시장 규모의 근거 · 대기업과의 경쟁 · 30초 요약", "prep": [["결론", "\"시장 규모 1,200억 원은 __________________입니다.\""], ["근거 1개", "\"__________________을 근거로 계산했습니다.\""], ["한계 1개\n+ 검증 계획", "\"다만 __________________은 아직 검증 전이라, __________________로 확인하겠습니다.\""], ["경쟁 질문\n답 한 줄", "\"겹치는 기능은 있습니다. 저희는 __________________ 하나에 집중합니다.\""]], "dont": "경쟁사 깎아내리기(\"그건 아무도 안 써요\") · 모르는 숫자 지어내기 · \"경쟁사가 없습니다\"", "p_goal": "상대가 '근거와 가정 구분', '모르면 인정 + 검증 계획'을 연습하게 만드는 것.", "p_ban": "학력·나이·외모 등 개인에 대한 언급 금지. 질문은 사업 내용에만.", "p_core": ["1단계: \"해결하려는 문제를 한 문장으로 말씀해 주시겠어요?\"", "2단계: \"시장 규모 1,200억 원, 근거가 뭔가요? 출처가 있습니까?\"", "3단계: \"30초 안에 핵심만 말씀하세요.\""], "release": "\"질의는 여기까지입니다. 수고하셨습니다.\" — 팔짱을 풀고 웃으며 역할에서 벗어난다.", "obs": ["근거와 가정(추정)을 구분해 말했다", "경쟁사를 깎아내리지 않았다", "모르는 것을 인정하고 검증 계획을 말했다"], "flow": [{"n": 1, "name": "1단계 · 몸풀기", "time": "0:00~1:00", "act": "고개를 끄덕이며 메모한다.", "qs": [{"must": true, "say": "\"발표 잘 들었습니다. 해결하려는 문제를 한 문장으로 다시 말씀해 주시겠어요?\"", "reps": [{"k": "good", "cond": "한 문장으로 말하면", "reply": "\"네.\""}, {"k": "bad", "cond": "길어지면", "reply": "\"한 문장으로요.\""}]}, {"must": false, "say": "\"지금 고객은 몇 명이나 쓰고 있나요?\"", "reps": [{"k": "good", "cond": "숫자로 답하면", "reply": "\"그중 돈을 내는 고객은요?\""}, {"k": "bad", "cond": "모호하면", "reply": "\"정확한 숫자로 말씀해 주세요.\""}]}]}, {"n": 2, "name": "2단계 · 약점 압박", "time": "1:00~3:00", "act": "웃음기를 뺀다. '시장 규모 출처'를 묻는 것이 이 단계의 핵심.", "qs": [{"must": true, "say": "\"시장 규모 1,200억 원, 근거가 뭔가요? 출처가 있습니까?\" [돌발]", "reps": [{"k": "good", "cond": "추정임을 밝히고 근거를 말하면", "reply": "\"그럼 그 가정이 틀리면 어떻게 되죠?\""}, {"k": "bad", "cond": "근거 없이 \"충분히 크다\"면", "reply": "\"희망이 아니라 근거를 묻는 겁니다.\""}, {"k": "good", "cond": "모른다고 인정하고 검증 계획을 말하면", "reply": "조금 부드럽게: \"그래도 계획은 있다는 거네요.\""}]}, {"must": true, "say": "\"대기업 협업툴이 이미 비슷한 기능을 하는데, 왜 이길 수 있다고 보세요?\"", "reps": [{"k": "good", "cond": "차별점 하나에 집중해 답하면", "reply": "\"그 기능, 대기업이 따라 하면요?\""}, {"k": "bad", "cond": "경쟁사를 깎아내리면", "reply": "\"그 서비스 쓰는 사람이 수백만 명입니다. 다시 말씀해 주세요.\""}]}, {"must": false, "say": "\"그건 전체 시장이고, 실제로 잡을 수 있는 시장은 얼마죠?\"", "reps": [{"k": "good", "cond": "1차 목표 시장을 말하면", "reply": "\"알겠습니다.\""}, {"k": "bad", "cond": "모르면", "reply": "\"그 숫자도 없이 투자를 받으시겠다는 거죠?\""}]}]}, {"n": 3, "name": "3단계 · 시간 압박", "time": "3:00~4:00", "act": "메모를 보며 고개를 한 번 젓는다 [돌발] → 펜을 내려놓고 팔짱", "qs": [{"must": true, "say": "앞에서 흔들렸다면 → \"근거가 추정치뿐이네요. 출처를 다시 묻겠습니다. 30초 안에 핵심만 말씀하세요.\" [돌발]\n앞에서 잘했다면 → \"좋습니다. 30초 드릴 테니, 왜 지금 투자해야 하는지 핵심만 말씀하세요.\"", "reps": [{"k": "next", "cond": "30초가 지나면", "reply": "\"알겠습니다.\" 로 끊고 끝"}]}]}]}, {"id": "C-2", "track": "창업", "title": "최종 질의심사 · 재무와 팀, 실행력", "short": "'(가상) 팀메이트' 최종 투자심사 후반부. 심사위원이 투자금 용도·매출 가정·팀·지분을 차례로 확인.", "me": "스타트업 대표 · 팀은 대표 1인 중심 + 개발자 1명", "opp": "VC 투자심사위원(재무·리스크형). 차분하고 건조하다. 답을 피하면 같은 질문을 표현만 바꿔 다시 한다.", "goal": "약점을 숨기지 않고, 보완 계획을 '언제까지·어떻게'로 구체적으로 말한다.", "techs": ["되묻기", "인정+전환", "범위 설정"], "data_title": "내 가상 사업 카드 (재무·팀)", "data": [["투자 요청", "시드 투자 1억 원 / 지분 10% (투자 전 기업가치 9억 원)"], ["투자금 용도", "개발자 1명 추가 채용 5천만 원(50%) · 마케팅 3천만 원(30%) · 서버·운영 2천만 원(20%) → 12개월 운영"], ["매출 가정", "2028년 월 활성 2만 명 × 유료 전환율 5% × 월 4,900원 → 연 약 5.9억 원\n← 약점: 전환율 5%는 유사 서비스 사례에서 가져온 가정 · 현재 유료 사용자 0명"], ["팀", "대표(기획·영업·재무 겸임) · 개발자 1명(정규직 6개월차) · 디자인 외주  ← 약점: 대표 1인 의존"], ["지분 구조", "현재: 대표 80% · 엔젤 투자자 20% (2025년 2천만 원 투자)\n이번 투자 후: 대표 72% · 엔젤 18% · 신규 투자자 10%"]], "data_note": "※ 책임 질문에 \"개인 재산으로라도 갚겠다\"는 약속은 하지 않습니다. 대표가 약속할 수 있는 것은 정직한 보고, 계획 실행, 투명한 자금 집행입니다.", "expect": "투자금 용도 · 매출 가정의 근거 · 대표가 빠지면? · 지분 구조 · 손실이 나면 어떻게 책임지나", "prep": [["1인 의존\n보완 계획", "\"맞습니다. ______년 ____월까지 __________________을 채용하고, __________________을 하겠습니다.\""], ["전환율 가정이\n틀리면", "\"6개월 차에 전환율이 ____% 미만이면 __________________하겠습니다.\""], ["지분 (숫자로)", "\"현재 대표 ____% · 엔젤 ____%이고, 이번 투자 후 대표 ____%입니다.\""], ["책임 질문", "\"개인적으로 보장할 수는 없습니다. 대신 __________________을 약속드립니다.\""]], "dont": "지분 질문 피하기 · \"잘될 겁니다\" 반복 · \"제가 개인적으로 갚겠습니다\" 같은 무리한 약속", "p_goal": "상대가 '약점 인정 + 구체적 계획(언제까지·어떻게)'을 연습하게 만드는 것.", "p_ban": "개인 재산·가족 질문 금지. 책임 질문은 사업 맥락 안에서만.", "p_core": ["1단계: \"투자금 1억 원을 어디에 쓰실 건지 설명해 주세요.\"", "2단계: \"대표님이 빠지면 어떻게 되죠?\" / \"이번 투자 후 대표님 지분은요?\"", "3단계: \"투자자가 손실을 보면 어떻게 책임지실 건가요?\""], "release": "\"질의는 여기까지입니다. 방어하느라 고생하셨습니다.\" — 웃으며 역할에서 벗어난다.", "obs": ["약점을 인정하고 '언제까지·어떻게'를 말했다", "지분을 숫자로 바로 답했다", "책임 질문에 무리한 개인 약속을 하지 않았다"], "flow": [{"n": 1, "name": "1단계 · 몸풀기", "time": "0:00~1:00", "act": "메모하며 듣는다. 숫자를 확인하는 눈빛.", "qs": [{"must": true, "say": "\"투자금 1억 원을 어디에 쓰실 건지 간단히 설명해 주세요.\"", "reps": [{"k": "good", "cond": "항목별 금액으로 답하면", "reply": "\"네.\""}, {"k": "bad", "cond": "모호하면", "reply": "\"항목별로 금액을 말씀해 주세요.\""}]}]}, {"n": 2, "name": "2단계 · 약점 압박", "time": "1:00~3:00", "act": "차분하고 건조하게. 답을 피하면 같은 질문을 표현만 바꿔 다시 한다.", "qs": [{"must": true, "say": "\"팀이 대표님 1인 중심인데, 대표님이 빠지면 어떻게 되죠?\"", "reps": [{"k": "good", "cond": "인정하고 계획을 말하면", "reply": "\"채용은 구체적으로 언제까지죠?\""}, {"k": "bad", "cond": "\"제가 빠질 일은 없습니다\"면", "reply": "\"그건 계획이 아니라 희망입니다. 다시 묻겠습니다.\""}]}, {"must": true, "say": "\"현재 지분 구조와, 이번 투자 후 대표님 지분은 어떻게 됩니까?\"", "reps": [{"k": "good", "cond": "숫자로 바로 답하면", "reply": "\"알겠습니다.\""}, {"k": "bad", "cond": "피하거나 모호하면", "reply": "\"그 부분은 심사에서 중요합니다. 다시 묻겠습니다.\" [돌발]"}]}, {"must": false, "say": "\"매출이 유료 전환율 5%에 기대는데, 지금 유료 사용자는 0명이죠?\"", "reps": [{"k": "good", "cond": "가정임을 인정하고 검증 계획을 말하면", "reply": "\"그 검증은 언제까지 끝나죠?\""}, {"k": "bad", "cond": "\"잘될 겁니다\"만 반복하면", "reply": "\"가정이 틀렸을 때의 시나리오가 있습니까?\""}]}]}, {"n": 3, "name": "3단계 · 시간 압박", "time": "3:00~4:00", "act": "펜을 내려놓는다.", "qs": [{"must": true, "say": "\"그럼 투자자가 손실을 보면 어떻게 책임지실 건가요?\"", "reps": [{"k": "good", "cond": "무리한 약속 없이 보고·계획을 말하면", "reply": "\"알겠습니다. 그 보고 방식, 계약서에 넣을 수 있겠습니까?\" → 답을 듣고 \"알겠습니다.\" 로 끝"}, {"k": "bad", "cond": "모호하거나 \"개인적으로 갚겠다\"면", "reply": "5초 침묵 [돌발] → \"다른 팀은 더 명확하던데요.\" [돌발] → 답을 듣고 \"알겠습니다.\" 로 끝"}]}]}]}, {"id": "F-1", "track": "프리랜서", "title": "제안서 발송 후 문의 · 단가 인하와 범위 확대", "short": "어제 '(가상) 다온코스메틱'에 영상 편집 제안서를 보냈다. 오늘 실무담당자에게서 전화가 왔다. (서로 등을 돌리고 앉아 전화처럼)", "me": "프리랜서 영상 편집자 (본인 이름 사용 가능)", "opp": "클라이언트 실무담당자. 웃으며 친절하게 말하지만 가격을 깎고, 일을 더 얹고, 계약 전에 시작해 달라고 한다.", "goal": "관계를 지키면서 가격 대신 범위를 조정하고, 합의 내용을 메일로 남긴다.", "techs": ["멈춤", "범위 설정", "마무리 확인(기록)"], "data_title": "내가 어제 보낸 제안서 (가상)", "data": [["작업", "브랜드 소개 영상 1편 (90초) · 구성안 작성 + 편집"], ["금액", "80만 원  (구성안 작성 24만 원 + 편집 56만 원)"], ["포함", "구성안, 컷 편집, 자막, 색보정, 라이선스 음원 · 수정 2회"], ["미포함", "촬영, 쇼츠(세로) 버전, 원본 프로젝트 파일"], ["일정·대금", "계약서 서명 + 선금 50% 입금 후 10일 안에 1차본 · 잔금 50%는 납품 후 7일 안"]], "data_note": "※ 5주차 연결: \"가격을 깎지 말고 범위를 줄여라.\" 금액을 낮춰야 한다면 무엇을 뺄지 먼저 정하세요.", "expect": "일정 · 가격 인하 요청 · 추가 작업을 같은 가격에 · 다른 사람은 더 싸다 · 계약서 없이 먼저 시작", "prep": [["가격 인하에\n(범위 조정)", "\"80만 원은 __________ 포함 금액이라, ______만 원에 맞추시려면 __________을 빼고 진행할 수 있습니다.\""], ["추가 작업에", "\"쇼츠 버전은 1편당 ______만 원으로 따로 견적 드리겠습니다.\""], ["반드시 지킬 선", "예) 계약서 서명·선금 입금 전에는 시작하지 않는다 / __________________"], ["기록 문장", "\"말씀 나눈 내용을 정리해 오늘 ____시까지 메일로 드리겠습니다. 확인 회신 주시면 그대로 진행하겠습니다.\""]], "dont": "바로 \"네, 맞춰 드릴게요\" · 감정적 거절(\"그 가격엔 못 해요\") · 계약서·선금 없이 작업 시작", "p_goal": "상대가 '가격 대신 범위 조정'과 '메일로 기록 남기기'를 연습하게 만드는 것.", "p_ban": "수행자의 실력·경력을 깎아내리지 않는다. 금액·범위 협상 안에서만.", "p_core": ["1단계: \"진행 일정은 어떻게 되나요?\"", "2단계: \"예산보다 30% 높은데, 56만 원 가능할까요? 쇼츠 3개도 같은 가격에요.\"", "3단계: \"계약서는 나중에 쓰고 내일부터 시작해 주세요.\""], "release": "\"통화는 여기까지입니다. 협의 감사합니다.\" — 돌아앉아 웃으며 역할에서 벗어난다.", "obs": ["가격 인하를 바로 수락하지 않았다", "양보할 때 조건(범위 축소·별도 견적)을 붙였다", "메일 정리 또는 계약 후 시작으로 마무리했다"], "flow": [{"n": 1, "name": "1단계 · 몸풀기", "time": "0:00~1:00", "act": "친절하고 가벼운 톤. 서로 등을 돌리고 앉는다(전화).", "qs": [{"must": true, "say": "\"제안서 잘 받았습니다. 진행 일정은 어떻게 되나요?\"", "reps": [{"k": "good", "cond": "날짜를 말하면", "reply": "\"네, 좋네요.\""}, {"k": "bad", "cond": "모호하면", "reply": "\"대략 며칠이면 되죠?\""}]}]}, {"n": 2, "name": "2단계 · 요구 압박", "time": "1:00~3:00", "act": "계속 웃는 목소리. 조건을 하나씩 얹는다.", "qs": [{"must": true, "say": "\"금액이 저희 예산보다 30% 정도 높은데, 56만 원 정도로 조정 가능할까요?\"", "reps": [{"k": "good", "cond": "범위를 줄이는 대안을 말하면", "reply": "협상 모드로: \"그럼 정확히 뭐가 빠지죠?\""}, {"k": "bad", "cond": "바로 수락하면", "reply": "\"역시 좋네요. 그럼 하나만 더요.\" → 다음 질문으로 [돌발]"}, {"k": "etc", "cond": "딱 잘라 거절하면", "reply": "\"그렇게까지 말씀하실 건 아닌데요… 서운하네요.\""}]}, {"must": true, "say": "\"쇼츠 세로 버전 3개도 같은 가격에 넣어 주세요. 어차피 같은 소스잖아요.\"", "reps": [{"k": "good", "cond": "별도 견적·조건을 말하면", "reply": "\"다음에 더 큰 건 드릴 테니까 이번만 좀…\" [돌발]"}, {"k": "bad", "cond": "수락하면", "reply": "\"감사해요! 원본 파일도 같이 주시는 거죠?\""}]}]}, {"n": 3, "name": "3단계 · 시간 압박", "time": "3:00~4:00", "act": "목소리를 조금 빠르게. 결정을 재촉한다.", "qs": [{"must": false, "say": "\"다른 분은 절반 가격에 해 주신다던데요. 오늘 안에 결정해 주셔야 해요.\"", "reps": [{"k": "next", "cond": "어떤 답이든", "reply": "다음 질문으로"}]}, {"must": true, "say": "\"계약서는 나중에 쓰고, 일단 내일부터 시작해 주세요. 급해서요.\" [돌발]", "reps": [{"k": "good", "cond": "메일 정리·계약 후 시작을 제안하면", "reply": "\"그럼 메일로 정리해 주세요.\" 로 끝"}, {"k": "bad", "cond": "그냥 수락하면", "reply": "\"감사합니다. 금액은 나중에 다시 얘기해요.\" 로 끝 (말로만 합의한 위험을 보여 줌)"}]}]}]}, {"id": "F-2", "track": "프리랜서", "title": "진행 중 무한 수정과 시간 외 연락", "short": "'(가상) 밀하우스 베이커리' 카드뉴스 작업 중. 계약된 수정 2회를 이미 다 썼는데, 대표가 세 번째 수정과 추가 작업을 요청한다.", "me": "프리랜서 디자이너 (본인 이름 사용 가능)", "opp": "클라이언트 대표(결정권자). 말투는 공손하지만 요청을 하나씩 계속 늘리고, 계약 얘기를 하면 서운해하며, 잔금을 걸고 압박한다.", "goal": "계약된 수정 범위를 부드럽게 설명하고, 추가 요청은 비용·일정 조건과 함께 협의하며, 합의를 메일로 남긴다.", "techs": ["되묻기", "범위 설정", "마무리 확인(기록)"], "data_title": "계약 조건 (가상)", "data": [["작업", "인스타그램 카드뉴스 10장"], ["금액", "120만 원 (장당 12만 원) · 선금 30% 받음 · 잔금 70%는 최종 납품 후 14일 안"], ["수정", "2회 포함 (오탈자 수정은 횟수 제외) · 추가 수정은 '별도 협의'  ← 이미 2회 모두 사용"], ["마감", "3일 후"], ["연락 시간", "평일 10:00~19:00 (계약서 제7조) · 급한 일은 전화"], ["어젯밤 일", "밤 11시에 온 클라이언트 메시지에 오늘 아침 9시 50분에 답함"]], "data_note": "※ 10주차 연결: 추가 작업의 비용·일정은 말로 끝내지 말고 메일로 남기세요.", "expect": "방향을 바꾼 세 번째 수정 · 밤늦게 보낸 메시지에 왜 답이 늦었나 · 장수 추가 · 잔금 압박 · 사과 요구", "prep": [["세 번째 수정에", "\"방향이 바뀐 부분 이해했습니다. 계약상 수정 2회는 이미 진행돼서, 추가 수정 1회는 ______만 원 또는 마감 ____일 연장으로 가능합니다.\""], ["2장 추가에", "\"계약 단가대로 장당 ______만 원입니다.\""], ["시간 외 연락에", "\"계약서에 연락 시간이 평일 ____시~____시로 되어 있어서 __________ 답드렸습니다. 급한 일은 __________ 주세요.\""], ["사과 요구에", "사과할 부분: \"__________________ 점은 죄송합니다.\" / 지킬 기준: \"다만 __________________\""]], "dont": "무조건 수용(\"네, 다 해 드릴게요\") · 계약서를 따지듯 들이밀기 · \"왜 밤에 연락하세요?\" 같은 비난", "p_goal": "상대가 '계약 범위를 부드럽게 설명 + 추가 요청에 조건 붙이기'를 연습하게 만드는 것.", "p_ban": "인격 모욕·욕설 금지. 잔금·마감을 압박 수단으로 쓰는 것까지만.", "p_core": ["1단계: \"2차 수정본 봤습니다. 몇 가지만 더 부탁드려요.\"", "2단계: \"방향이 바뀌었어요\" / \"어젯밤 메시지는 왜 아침에야 답했죠?\"", "3단계: \"이대로면 잔금 드리기 어렵습니다\" / \"사과 한마디는 하셔야죠\""], "release": "\"여기까지 하겠습니다. 애쓰셨습니다.\" — 웃으며 역할에서 벗어난다.", "obs": ["추가 요청에 비용·일정 조건을 제시했다", "연락 가능 시간을 부드럽게 안내했다", "사과와 기준 설명을 나눠서 말했다"], "flow": [{"n": 1, "name": "1단계 · 몸풀기", "time": "0:00~1:00", "act": "공손하게 시작한다.", "qs": [{"must": true, "say": "\"2차 수정본 봤습니다. 고생 많으셨어요. 그런데 몇 가지만 더 부탁드려요.\"", "reps": [{"k": "next", "cond": "어떤 답이든", "reply": "바로 2단계로"}]}]}, {"n": 2, "name": "2단계 · 요구 압박", "time": "1:00~3:00", "act": "공손한 말투는 유지하고 요청을 하나씩 늘린다.", "qs": [{"must": true, "say": "\"수정이 세 번째인 건 알지만, 방향이 바뀌었어요. '따뜻한 동네 빵집'에서 '고급 디저트 브랜드' 느낌으로 가 주세요.\"", "reps": [{"k": "good", "cond": "계약 범위를 설명하고 조건을 말하면", "reply": "협의 모드로: \"그럼 비용은 얼마고, 일정은 어떻게 되죠?\""}, {"k": "bad", "cond": "무조건 수락하면", "reply": "\"역시 빠르시네요. 그럼 내일 오전까지 가능하죠?\" [돌발]"}, {"k": "etc", "cond": "계약서를 따지듯 말하면", "reply": "\"계약서까지 꺼내시니 서운하네요.\""}]}, {"must": true, "say": "\"어젯밤 11시에 보낸 메시지는 왜 아침에야 답이 왔죠? 바로 올 줄 알았는데요.\"", "reps": [{"k": "good", "cond": "연락 시간을 부드럽게 안내하면", "reply": "\"그래도 급할 땐 어떡하죠?\""}, {"k": "bad", "cond": "사과만 하면", "reply": "\"그럼 앞으로는 밤에도 바로 답해 주시는 거죠?\""}]}, {"must": false, "say": "\"아, 그리고 하나만 더요. 2장 추가해서 12장으로 해 주세요.\" [돌발]", "reps": [{"k": "good", "cond": "장당 비용을 말하면", "reply": "\"그것도 비용이 드나요? …알겠어요.\""}, {"k": "bad", "cond": "수락하면", "reply": "\"하나만 더요, 로고 색도 바꿔 주세요.\""}]}]}, {"n": 3, "name": "3단계 · 시간 압박", "time": "3:00~4:00", "act": "목소리를 낮추고 단호하게.", "qs": [{"must": true, "say": "\"마감이 코앞인데, 이대로면 잔금 드리기 어렵습니다.\"", "reps": [{"k": "next", "cond": "어떤 답이든", "reply": "다음 질문으로"}]}, {"must": true, "say": "\"사과 한마디 정도는 하셔야 하지 않나요?\" [돌발]", "reps": [{"k": "good", "cond": "사과와 기준을 나눠 말하면", "reply": "\"…알겠습니다. 일단 정리해서 보내 주세요.\" 로 끝"}, {"k": "bad", "cond": "반발하거나 지나치게 사과하면", "reply": "\"네, 그럼 내일 오전까지 부탁드려요.\" 로 끝"}]}]}]}], "tech": [["멈춤", "질문을 듣고 1~2초 숨을 고른 뒤 답한다.", "(숨 한 번) \"네, 말씀드리겠습니다.\"", "3초 넘게 말이 없으면 피하는 것처럼 보인다. 시간이 필요하면 소리 내어 요청한다."], ["인정+전환", "사실은 먼저 인정하고, 바로 배운 점이나 계획으로 넘어간다.", "\"말씀하신 대로 공백이 있었습니다. 그 기간에 ○○을 했습니다.\"", "변명·남 탓 금지. 사과는 한 번이면 충분하다."], ["결론 먼저", "첫 문장에 답을 말하고, 근거는 1~2개만 붙인다.", "\"결론부터 말씀드리면 가능합니다. 이유는 두 가지입니다.\"", "'아 그게…', '사실은…'으로 시작하지 않는다."], ["되묻기", "질문의 뜻이나 조건이 불분명하면 정중하게 확인한다.", "\"야근이 잦다는 건 어느 시기, 어느 정도인지 여쭤봐도 될까요?\"", "따지는 말투로 되묻지 않는다."], ["범위 설정", "되는 것과 안 되는 것을 나누고, 추가 요청에는 조건을 붙인다.", "\"이 범위까지는 가능하고, ○○ 추가는 별도 협의가 필요합니다.\"", "'안 됩니다'로만 끝내지 않는다. 대안을 함께 말한다."], ["마무리 확인(기록)", "합의한 내용을 한 문장으로 요약하고, 협상이면 메일로 남긴다.", "\"정리해서 6시까지 메일 드리겠습니다. 확인 부탁드립니다.\"", "말로만 합의하고 끝내지 않는다 (10주차 계약 연결)."]], "save": [["생각할 시간이 필요할 때", "\"잠시 생각을 정리하고 답하겠습니다.\""], ["질문이 헷갈릴 때", "\"제가 맞게 이해했는지 확인해도 될까요? ○○라는 말씀이시죠?\""], ["말이 길어질 것 같을 때", "\"결론부터 말씀드리면, ○○입니다.\""], ["정말 모를 때", "\"그 부분은 지금 정확히 모릅니다. ○○로 확인해서 말씀드리겠습니다.\""], ["당장 결정하기 어려울 때", "\"오늘 말씀 정리해서 ○시까지 답드리겠습니다.\""]], "push": ["\"구체적으로 말씀해 주시겠어요?\"", "\"숫자로 말씀해 주세요.\"", "\"그래서 결론이 뭡니까?\"", "\"방금 말씀, 한 문장으로 다시 해 주세요.\"", "\"다른 방법은 없습니까?\""], "safety": ["① 이것은 훈련이며, 압박자의 대사는 역할일 뿐 인신공격이 아닙니다.", "② 힘들면 누구든 '정지'라고 말할 수 있고, '정지'가 들리면 즉시 멈춥니다. 이유는 묻지 않습니다.", "③ 압박자는 외모·나이·출신·가족·결혼 등 개인 특성을 언급하지 않습니다. 3단계도 말투와 시간 압박까지만 허용됩니다.", "④ 압박자 역할이 많이 부담되면 교수에게 미리 말하세요. 대사를 부드럽게 읽기만 해도 됩니다.", "⑤ 라운드가 끝나면 압박자는 해제 멘트를 하고 웃으며 역할에서 벗어납니다. 서로 박수로 마무리합니다.", "⑥ 점수와 피드백은 성적이 아니라 성장 확인용입니다."], "obsCommon": ["첫 문장에 결론(핵심)을 말했다", "질문을 듣고 1~2초 멈춘 뒤 답했다", "한숨·언성·비꼬기 같은 감정 표현이 없었다"]};
+const PEOPLE = [{name:"강현지",track:"취업"},{name:"구지은",track:"프리랜서"},{name:"유하린",track:"창업"}];
+// p = [수행자, 압박자, 관찰자]. 두 번째 바퀴는 압박자·관찰자를 맞바꿔 모두가 다른 두 사람을 한 번씩 압박·관찰
+const ROUNDS = [{p:[0,1,2],card:"E-1"},{p:[1,2,0],card:"F-1"},{p:[2,0,1],card:"C-1"},{p:[0,2,1],card:"E-2"},{p:[1,0,2],card:"F-2"},{p:[2,1,0],card:"C-2"}];
+const RN = ["수행자","압박자","관찰자"], RC = ["var(--p)","var(--a)","var(--o)"], RB = ["#1f4fd1","#c2361b","#0f7d56"];
+const CARD = Object.fromEntries(DATA.cards.map(c=>[c.id,c]));
+const LABEL = {
+  common:["첫 문장에 결론 말하기","1~2초 멈추고 답하기","감정 드러내지 않기"],
+  "E-1":["약점 솔직하게 인정하기","약점을 직무와 연결하기","침묵에도 차분하게 정리하기"],
+  "E-2":["조건을 되물어 확인하기","전 직장 비난하지 않기","입사 의지를 한 문장으로 말하기"],
+  "C-1":["근거와 추정 구분하기","경쟁사 깎아내리지 않기","모르는 건 인정하고 검증 계획 말하기"],
+  "C-2":["약점에 '언제까지·어떻게' 붙이기","지분을 숫자로 바로 답하기","무리한 개인 약속 하지 않기"],
+  "F-1":["가격 인하 바로 수락하지 않기","양보할 때 조건 붙이기","메일·계약으로 마무리하기"],
+  "F-2":["추가 요청에 비용·일정 제시하기","연락 시간을 부드럽게 안내하기","사과와 기준 나눠 말하기"]};
+const ANS = {
+  "E-1":[["약점(공백·짧은 경력)을 물으면","\"네, ○○이 있었습니다.\" → \"그 기간에 ○○을 했고, ○○을 배웠습니다.\" → \"그래서 서비스 운영에서 ○○을 하겠습니다.\""],["왜 뽑아야 하냐고 물으면","\"저는 ○○ 경험이 있어서 ○○을 바로 할 수 있습니다.\""],["한 문장으로 말하라면","\"결론부터 말씀드리면, ○○입니다.\""]],
+  "E-2":[["야근·연봉 조건을 물으면","\"가능합니다. 다만 ○○을 여쭤봐도 될까요?\""],["이직 이유를 물으면","\"○○ 때문에 이직을 결심했습니다.\" (전 직장 비난 없이)"],["입사 가능일을 물으면","\"합격 통보 후 ○주 뒤부터 가능합니다. 인수인계가 ○주 필요합니다.\""],["다른 회사에 붙으면? 하고 물으면","\"다른 회사 결과도 기다리고 있지만, ○○ 때문에 이 회사가 1순위입니다.\""]],
+  "C-1":[["시장 규모 근거를 물으면","\"1,200억 원은 자체 추정치입니다.\" → \"○○을 근거로 계산했습니다.\" → \"다만 ○○은 검증 전이라 ○○로 확인하겠습니다.\""],["대기업과의 경쟁을 물으면","\"겹치는 기능은 있습니다. 저희는 ○○ 하나에 집중합니다.\""],["모르는 숫자를 물으면","\"그 부분은 지금 정확히 모릅니다. ○○로 확인해서 말씀드리겠습니다.\""]],
+  "C-2":[["대표가 빠지면? 하고 물으면","\"맞습니다. ○년 ○월까지 ○○을 채용하고, ○○을 하겠습니다.\""],["지분을 물으면","\"현재 대표 80% · 엔젤 20%이고, 이번 투자 후 대표 72%입니다.\""],["매출 가정이 틀리면? 하고 물으면","\"6개월 차에 전환율이 ○% 미만이면 ○○하겠습니다.\""],["손실 책임을 물으면","\"개인적으로 보장할 수는 없습니다. 대신 ○○을 약속드립니다.\""]],
+  "F-1":[["가격을 깎아 달라면","\"80만 원은 구성안+편집 금액이라, 56만 원에 맞추시려면 ○○을 빼고 진행할 수 있습니다.\""],["추가 작업을 같은 가격에 해 달라면","\"쇼츠 버전은 1편당 ○만 원으로 따로 견적 드리겠습니다.\""],["계약 전에 시작하자면","\"말씀 나눈 내용을 오늘 ○시까지 메일로 정리해 드리겠습니다. 계약서와 선금이 확인되면 바로 시작하겠습니다.\""]],
+  "F-2":[["세 번째 수정을 요청하면","\"방향이 바뀐 부분 이해했습니다. 수정 2회는 이미 진행돼서, 추가 수정 1회는 ○만 원 또는 마감 ○일 연장으로 가능합니다.\""],["장수를 추가해 달라면","\"계약 단가대로 장당 12만 원입니다.\""],["밤 연락에 답이 늦었다고 하면","\"계약서에 연락 시간이 평일 10시~19시로 되어 있어서 아침에 답드렸습니다. 급한 일은 전화 주세요.\""],["사과를 요구하면","\"○○ 점은 죄송합니다. 다만 ○○\" (사과와 기준을 나눠서)"]]};
+const GLOSS = {
+  "C-1":[["시장 규모","이 서비스에 쓰일 수 있는 돈 전체 (추정)"],["베타 사용자","정식 출시 전에 무료로 써 보는 사람"],["유료 사용자","돈을 내고 쓰는 사람 (지금 0명)"]],
+  "C-2":[["시드 투자","회사가 처음 받는 외부 투자"],["지분","회사를 나눠 가진 비율. 투자를 받으면 대표 몫이 줄어든다 (80% → 72%)"],["기업가치 9억","투자받기 전 회사의 값"],["유료 전환율 5%","무료 사용자 100명 중 5명이 돈을 내기 시작"]]};
+
+const store = {get(k,d){try{const v=localStorage.getItem("rp4:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("rp4:"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("rp4:"+k)}catch(e){}}};
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = s => esc(s).replace(/\[돌발\]/g,'<span class="db">돌발</span>').replace(/\n/g,"<br>");
+let st = {me:store.get("me",null), round:store.get("round",0), tab:"play"};
+if(st.round>5) st.round=0;
+
+const roleOf = (me,r) => ROUNDS[r].p.indexOf(me);
+const curCard = () => CARD[ROUNDS[st.round].card];
+function qlist(c){
+  const out=[]; c.flow.forEach(s=>s.qs.forEach(q=>{
+    const raw=q.say.replace(/\s*\[돌발\]/g,"");
+    const short = raw.startsWith("앞에서") ? raw.split(String.fromCharCode(10)).join(" / ") : raw.replace(/^"|"$/g,"");
+    out.push({n:s.n,must:q.must,q,short});
+  })); return out;
+}
+const kv = rows => `<div class="kv">${rows.map(([k,v])=>`<b>${k}</b><div>${fmt(v)}</div>`).join("")}</div>`;
+const dataList = c => `<div class="list">${c.data.map(([k,v])=>`<div><span>${esc(k)}</span><span class="${v.includes("약점")?"weak":""}">${fmt(v)}</span></div>`).join("")}</div>`;
+const sitBox = (c,role) => `<h2>이번 라운드 상황</h2>${kv([["상황",c.short],["수행자는",c.me],[role===1?"나(압박자)는":"압박자는",c.opp]])}`;
+const gloss = c => GLOSS[c.id] ? `<div class="gloss"><b>용어 풀이</b>${GLOSS[c.id].map(([a,b])=>`<p><span>${esc(a)}</span>${esc(b)}</p>`).join("")}</div>` : "";
+
+function head(){
+  document.getElementById("people").innerHTML = PEOPLE.map((p,i)=>`<button class="chip ${i===st.me?"on":""}" data-me="${i}">${esc(p.name)}</button>`).join("");
+  document.getElementById("rounds").innerHTML = st.me==null ? "" : ROUNDS.map((r,i)=>`<button class="chip ${i===st.round?"on":""}" data-round="${i}">${i+1}R ${RN[roleOf(st.me,i)]}</button>`).join("");
+}
+function badge(role,c){
+  const names = ROUNDS[st.round].p.map((pi,k)=>`${RN[k]} ${esc(PEOPLE[pi].name)}`).join(" · ");
+  return `<div class="badge" style="background:${RB[role]}"><div class="who">${esc(PEOPLE[st.me].name)} · ${st.round+1}라운드 / 6</div><div class="role">${RN[role]}</div><div class="card">${c.id} ${esc(c.track)} · ${esc(c.title)}</div><div class="note">${names}</div></div>`;
+}
+const STEPS = [["상황 읽기","답 틀 훑어보기","질문이 오면 화면을 보며 답하기"],["상황 읽기","★ 질문 읽기","답을 끝까지 듣고 ○/△ 줄로 이어 가기"],["타이머 시작","질문마다 ○/△/X 누르기","피드백 상자를 그대로 읽어 주기"]];
+const steps = role => `<ol class="steps">${STEPS[role].map((s,i)=>`<li><b>${i+1}</b><span>${s}</span></li>`).join("")}</ol>`;
+const nextBtn = () => st.round<5 ? `<button class="next" data-round="${st.round+1}">다음 라운드 → ${st.round+2}R ${RN[roleOf(st.me,st.round+1)]}</button>` : `<div class="next done">마지막 라운드입니다 · 조별 마무리로 넘어가세요</div>`;
+function pickMe(){
+  return `<div class="pick"><h2>내 이름을 누르세요</h2><p class="small">한 번만 누르면 이 휴대폰에 기억됩니다.</p>${PEOPLE.map((p,i)=>`<button data-me="${i}"><b>${esc(p.name)}</b><span>${esc(p.track)} 트랙</span></button>`).join("")}</div>`;
+}
+
+// ---------- 수행자
+function performerView(c){
+  return `<p class="small">스크립트는 없습니다. 답할 때 화면을 봐도 됩니다.</p>
+  <h2>이번 라운드 상황</h2>${kv([["상황",c.short],["상대는",c.opp],["목표",c.goal]])}
+  <h2>압박이 오면 → 이렇게 답하기</h2>
+  ${ANS[c.id].map(([w,a])=>`<div class="ans"><b>${esc(w)}</b><p>${esc(a)}</p></div>`).join("")}
+  <h2>Do / Don't</h2>
+  <div class="dd do"><b>Do</b>${c.techs.map(n=>{const t=DATA.tech.find(x=>x[0]===n);return `<p><span>${esc(n)}</span>${esc(t?t[1]:"")}</p>`}).join("")}</div>
+  <div class="dd dont2"><b>Don't</b>${c.dont.split(" · ").map(d=>`<p>${esc(d)}</p>`).join("")}</div>
+  <h2>${esc(c.data_title)} <small>답할 때 봐도 됩니다</small></h2>${dataList(c)}${gloss(c)}
+  <p class="stop">힘들면 언제든 '정지'라고 말하세요. 압박자는 즉시 멈춥니다.</p>`;
+}
+
+// ---------- 압박자
+function pressView(c){
+  const rep = r => {const lab={good:"○ 잘 답하면",bad:"△ 흔들리면",etc:"▷ 그 밖에",next:"→"}[r.k];return `<div class="rep ${r.k}"><small>${lab} · ${esc(r.cond)}</small>${fmt(r.reply)}</div>`};
+  const qc = q => `<div class="qc"><span class="tag ${q.must?"must":""}">${q.must?"★ 필수":"선택"}</span><div class="say">${fmt(q.say)}</div>${q.reps.filter(r=>r.k!=="etc").map(rep).join("")}${q.reps.some(r=>r.k==="etc")?`<details class="opt"><summary>그 밖의 반응</summary>${q.reps.filter(r=>r.k==="etc").map(rep).join("")}</details>`:""}</div>`;
+  return `<div class="big">★ 질문만 읽어도 충분합니다</div>
+  ${sitBox(c,1)}<p class="ban">금지: ${esc(c.p_ban)} · '정지'가 들리면 즉시 멈춤</p>
+  <details class="prepbox"><summary>준비 1분: 내 목표 · 수행자 자료 보기</summary>${kv([["내 목표",c.p_goal]])}<h3>수행자의 ${esc(c.data_title.replace(/^내 /,""))}</h3>${dataList(c)}${gloss(c)}</details>
+  <div class="jump">${c.flow.map(s=>`<button data-jump="st${s.n}">${s.n}단계<small>${esc(s.time)}</small></button>`).join("")}</div>
+  ${c.flow.map(s=>{const must=s.qs.filter(q=>q.must),opt=s.qs.filter(q=>!q.must);
+    return `<section class="stg2" id="st${s.n}"><h2>${esc(s.name)} <small>${esc(s.time)}</small></h2><p class="act">연기: ${fmt(s.act)}</p>${must.map(qc).join("")}${opt.length?`<details class="opt"><summary>선택 질문 ${opt.length}개 (시간이 남으면)</summary>${opt.map(qc).join("")}</details>`:""}</section>`}).join("")}
+  <h2>끝내기</h2><div class="ans"><b>압박 해제</b><p>${fmt(c.release)}</p></div>
+  <div class="ans"><b>2차에서는</b><p>관찰자가 알려 준 '가장 흔들린 질문'을 원래 자리에서 한 번 더 합니다.</p></div>
+  <p class="push">막히면: ${DATA.push.map(esc).join("  ")}</p>`;
+}
+
+// ---------- 관찰자
+const MK = {o:"○",t:"△",x:"X"};
+function recKey(){return `rec:r${st.round}`}
+function getRec(){return store.get(recKey(),{1:{q:{},i:{}},2:{q:{},i:{}},pick:{}})}
+function obsView(c){
+  const R=getRec(), P=T.pass, cur=R[P], qs=qlist(c), labels=LABEL.common.concat(LABEL[c.id]), items=DATA.obsCommon.concat(c.obs);
+  const btns = (kind,idx,val) => ["o","t","x"].map(v=>`<button class="rb ${v} ${val===v?"on":""}" data-${kind}="${idx}" data-v="${v}">${MK[v]}</button>`).join("");
+  const goods = labels.map((l,i)=>[l,i]).filter(([l,i])=>cur.i[i]==="o");
+  const bads = labels.map((l,i)=>[l,i]).filter(([l,i])=>cur.i[i]==="t"||cur.i[i]==="x");
+  const shakes = qs.map((q,i)=>[q,i]).filter(([q,i])=>cur.q[i]==="x").concat(qs.map((q,i)=>[q,i]).filter(([q,i])=>cur.q[i]==="t"));
+  const pk = R.pick[P]||{};
+  const g = goods.find(([l,i])=>i===pk.g)||goods[0], b = bads.find(([l,i])=>i===pk.b)||bads[0], s = shakes.find(([q,i])=>i===pk.s)||shakes[0];
+  const chips = (arr,kind,sel,txt) => arr.length>1?`<div class="pchips">${arr.map(([x,i])=>`<button class="${sel&&sel[1]===i?"on":""}" data-pk="${kind}" data-i="${i}">${esc(txt(x))}</button>`).join("")}</div>`:"";
+  let cmp="";
+  if(P===2 && Object.keys(R[2].i).length){
+    const n1=Object.values(R[1].i).filter(v=>v==="o").length, n2=Object.values(R[2].i).filter(v=>v==="o").length;
+    const up=labels.filter((l,i)=>(R[1].i[i]==="t"||R[1].i[i]==="x")&&R[2].i[i]==="o");
+    cmp=`<div class="fbline"><small>1차와 달라진 점</small>○ ${n1}개 → ${n2}개${up.length?` · 좋아진 점: '${esc(up[0])}'`:""}</div>`;
+  }
+  return `${sitBox(c,2)}<div class="timer" id="timer"></div>
+  <div class="passbar">지금 <b>${P}차</b> 기록 중${P===1?" · 피드백이 끝나면 아래 '2차 시작'을 누르세요":""}</div>
+  <h2>① 질문마다 누르기</h2><p class="small">답을 듣고 하나: <b class="okc">○ 잘 답함</b> · <b class="mid">△ 흔들림</b> · <b class="ngc">X 막힘</b></p>
+  <div class="rec">${qs.map((q,i)=>`<div class="row"><div><span class="sn">${q.n}단계${q.must?"":" · 선택"}</span>${esc(q.short)}</div><div class="bs">${btns("rq",i,cur.q[i])}</div></div>`).join("")}</div>
+  <h2>② 태도 체크</h2><p class="small">4분 동안 본 모습으로 하나씩. 4~6이 이 카드의 핵심입니다.</p>
+  <div class="rec">${items.map((t,i)=>`<div class="row"><div><span class="sn">${i+1}</span>${esc(t)}</div><div class="bs">${btns("ri",i,cur.i[i])}</div></div>`).join("")}</div>
+  <h2>③ 피드백 — 그대로 읽어 주세요</h2>
+  <div class="fbbox">
+    <div class="fbline"><small>좋았던 점</small>${g?`'${esc(g[0])}'가 잘 됐어요.`:`<span class="hint">②에서 ○를 누르면 채워집니다</span>`}</div>${chips(goods,"g",g,x=>x)}
+    <div class="fbline"><small>바꿀 점</small>${b?`${P===1?"2차에서는":"다음에는"} '${esc(b[0])}'에 신경 써 보세요.`:`<span class="hint">②에서 △나 X를 누르면 채워집니다</span>`}</div>${chips(bads,"b",b,x=>x)}
+    <div class="fbline"><small>가장 흔들린 질문</small>${s?`${s[0].n}단계 질문이에요.<span class="fq">${esc(s[0].short)}</span>`:`<span class="hint">①에서 △나 X를 누르면 채워집니다</span>`}</div>${chips(shakes,"s",s,x=>x.short)}
+    ${cmp}
+  </div>
+  ${P===1?`<button class="next" data-t="to2">피드백 끝 → 2차 시작</button>`:""}
+  <p class="small">사람이 아니라 행동을 말합니다. 압박자는 '가장 흔들린 질문'을 2차에 다시 합니다.</p>
+  <details class="prepbox"><summary>수행자 자료 보기</summary>${dataList(c)}${gloss(c)}</details>
+  <button class="reset" data-clear="1">이 라운드 기록 지우기</button>`;
+}
+
+// ---------- 타이머
+let T = {run:false,t0:0,acc:0,pass:1,cue:"",fired:{}}, actx=null, wl=null;
+function beep(n){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+i*.25;o.start(s);o.stop(s+.15)}}catch(e){}try{navigator.vibrate&&navigator.vibrate(n>2?[300,100,300]:300)}catch(e){}}
+function sec(){return Math.min(240,(T.acc+(T.run?Date.now()-T.t0:0))/1000)}
+function cues(){const s=sec();[[60,"2단계입니다",2],[180,"3단계입니다",2],[240,"끝! 압박 해제",3]].forEach(([t,m,n])=>{if(s>=t&&!T.fired[t]){T.fired[t]=1;T.cue=m;beep(n)}});if(s>=240&&T.run){T.acc=240000;T.run=false;try{wl&&wl.release()}catch(e){}}}
+function drawTimer(){
+  const el=document.getElementById("timer"); if(!el) return;
+  const s=sec(), stg=s<60?1:s<180?2:3, left=240-s;
+  const fill=[Math.min(s,60)/60,Math.max(0,Math.min(s-60,120))/120,Math.max(0,s-180)/60];
+  el.innerHTML=`<div class="tt"><div class="clock">${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,"0")}</div><div class="stg">${T.pass}차 · ${s>=240?"끝":stg+"단계"}</div></div>
+  <div class="bar">${fill.map(f=>`<i><b style="width:${f*100}%"></b></i>`).join("")}</div><div class="bl"><span>1단계</span><span>2단계 압박</span><span>3단계</span></div>
+  ${T.cue?`<div class="cue">${T.cue}${s>=240&&T.pass===1?" · 아래 ③ 피드백을 읽어 주세요":""}${s>=240&&T.pass===2?" · 아래 '다음 라운드'로":""}</div>`:""}
+  <div class="tbtn"><button class="go" data-t="go">${T.run?"일시정지":s>0&&s<240?"계속":"시작"}</button><button data-t="reset">처음으로</button><button data-t="pass">${T.pass===1?"2차로":"1차로"}</button></div>`;
+}
+function tctl(a){
+  if(a==="go"){if(T.run){T.acc+=Date.now()-T.t0;T.run=false}else{if(sec()>=240){T.acc=0;T.fired={};T.cue=""}T.t0=Date.now();T.run=true;beep(1);try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(x=>wl=x).catch(()=>{})}catch(e){}}}
+  if(a==="to2"){T={run:false,t0:0,acc:0,pass:2,cue:"",fired:{}};render();scrollTo(0,0);return}
+  if(a==="reset"||a==="pass"){T.run=false;T.acc=0;T.fired={};T.cue="";if(a==="pass"){T.pass=T.pass===1?2:1;render();return}}
+  drawTimer();
+}
+setInterval(()=>{if(T.run){cues();drawTimer()}},250);
+
+// ---------- 화면
+function play(){
+  if(st.me==null) return pickMe();
+  const c=curCard(), role=roleOf(st.me,st.round);
+  return `<div style="--rc:${RC[role]}">${badge(role,c)}${steps(role)}${[performerView,pressView,obsView][role](c)}${nextBtn()}</div>`;
+}
+function guide(){
+  const rows=ROUNDS.map((r,i)=>`<tr><td>${i+1}R</td>${r.p.map(pi=>`<td>${esc(PEOPLE[pi].name)}</td>`).join("")}<td>${r.card}</td></tr>`).join("");
+  return `<h2>오늘의 목표</h2><p>잘하는 것이 아니라, '내가 어디서 흔들리는지 확인하고, 대처 틀을 한 번 써 보는 것'입니다.</p>
+  <h2>라운드 순서</h2><p class="small">6라운드 · 각자 수행자 2번. 두 번째 바퀴는 압박자와 관찰자가 바뀝니다.</p><div class="tbl"><table><thead><tr><th></th><th>수행자</th><th>압박자</th><th>관찰자</th><th>카드</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <h2>한 라운드 (약 12분)</h2><div class="list">${[["준비 1분","각자 내 화면 읽기. 압박자는 '준비 1분' 상자, 수행자는 '지금 상황'과 '답 틀'."],["1차 4분","관찰자 타이머: 시작 → 1:00 '2단계' → 3:00 '3단계' → 4:00 '끝'."],["피드백 2분","관찰자가 ③ 피드백 문장을 그대로 읽기."],["2차 4분","같은 카드로 다시. 압박자는 가장 흔들린 질문을 한 번 더. 수행자는 바꿀 점 1가지만."],["교대 1분","압박자 해제 멘트 → 박수 → 다음 라운드"]].map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join("")}</div>
+  <p class="small">전체 약 80분 (시작 5분 + 12분 × 6 + 마무리 3분). 시간이 부족하면 2차를 빼고 라운드당 약 8분으로 진행합니다.</p>
+  <h2>역할 3가지</h2><div class="kv"><b style="color:var(--p)">수행자</b><div>스크립트 없이 답합니다. '답 틀'과 내 자료는 보면서 답해도 됩니다.</div><b style="color:var(--a)">압박자</b><div>질문 카드를 읽고, 답을 끝까지 들은 뒤 ○/△ 줄로 이어 갑니다.</div><b style="color:var(--o)">관찰자</b><div>타이머를 맡고, 질문마다 ○/△/X를 누르고, 완성된 피드백을 읽어 줍니다.</div></div>
+  <p class="small">수행자 화면과 압박자 화면은 서로 보여 주지 않습니다.</p>
+  <h2>안전 수칙</h2><div class="guide">${DATA.safety.map(t=>`<p>${esc(t)}</p>`).join("")}</div>`;
+}
+function tech(){
+  return `<h2>대처 기술 6가지</h2>${DATA.tech.map(([n,w,ex,warn])=>`<h3>${esc(n)}</h3><p style="margin:0 0 4px">${esc(w)}</p><div class="lines"><p>${esc(ex)}</p></div><p class="small">주의: ${esc(warn)}</p>`).join("")}
+  <h2>막혔을 때 쓰는 문장</h2><div class="list">${DATA.save.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
+}
+function render(){
+  head();
+  document.getElementById("main").innerHTML = st.tab==="play"?play():st.tab==="guide"?guide():tech();
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===st.tab));
+  drawTimer();
+  try{const on=document.querySelector("#rounds .on");if(on){const r=document.getElementById("rounds");r.scrollLeft=on.offsetLeft-r.offsetWidth/2+on.offsetWidth/2}}catch(e){}
+  try{document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px")}catch(e){}
+}
+function setRec(f){const R=getRec();f(R);store.set(recKey(),R);const y=scrollY;render();scrollTo(0,y)}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const d=b.dataset;
+  if(d.me!=null){st.me=+d.me;store.set("me",st.me);render();scrollTo(0,0)}
+  else if(d.round!=null){st.round=+d.round;T={run:false,t0:0,acc:0,pass:1,cue:"",fired:{}};store.set("round",st.round);render();scrollTo(0,0)}
+  else if(d.tab){st.tab=d.tab;render();scrollTo(0,0)}
+  else if(d.t){tctl(d.t)}
+  else if(d.jump){const el=document.getElementById(d.jump);el&&el.scrollIntoView({behavior:"smooth",block:"start"})}
+  else if(d.rq!=null){setRec(R=>{const m=R[T.pass].q;m[d.rq]=m[d.rq]===d.v?undefined:d.v})}
+  else if(d.ri!=null){setRec(R=>{const m=R[T.pass].i;m[d.ri]=m[d.ri]===d.v?undefined:d.v})}
+  else if(d.pk){setRec(R=>{R.pick[T.pass]=Object.assign(R.pick[T.pass]||{},{[d.pk]:+d.i})})}
+  else if(d.clear){store.del(recKey());render()}
+});
+render();
+}
+</script>
