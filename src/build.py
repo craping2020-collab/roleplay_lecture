@@ -43,6 +43,11 @@ h2 small{font-size:13px;font-weight:400;color:var(--mut);margin-left:6px}
 .ban{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--bad);color:var(--ng);font-size:14px;font-weight:700}
 .next{display:block;width:100%;margin:28px 0 8px;padding:16px;border-radius:14px;border:0;background:var(--rc);color:#fff;font-size:17px;font-weight:700;text-align:center}
 .next.done{background:var(--soft);color:var(--mut)}
+.sendbox{margin-top:28px;padding:4px 14px 12px;border:2px dashed var(--line);border-radius:14px}
+.sendbox .next{margin:12px 0 6px;background:#0f2a5c}
+.next:disabled{opacity:.45}
+.sendok{margin:6px 0;color:var(--ok);font-weight:700}
+.senderr{margin:6px 0;color:var(--ng);font-weight:700;font-size:14px}
 .hint{font-size:14px;font-weight:400;color:var(--mut)}
 .pchips{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
 .pchips button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;min-height:34px;text-align:left}

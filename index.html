@@ -148,6 +148,11 @@ h2 small{font-size:13px;font-weight:400;color:var(--mut);margin-left:6px}
 .ban{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--bad);color:var(--ng);font-size:14px;font-weight:700}
 .next{display:block;width:100%;margin:28px 0 8px;padding:16px;border-radius:14px;border:0;background:var(--rc);color:#fff;font-size:17px;font-weight:700;text-align:center}
 .next.done{background:var(--soft);color:var(--mut)}
+.sendbox{margin-top:28px;padding:4px 14px 12px;border:2px dashed var(--line);border-radius:14px}
+.sendbox .next{margin:12px 0 6px;background:#0f2a5c}
+.next:disabled{opacity:.45}
+.sendok{margin:6px 0;color:var(--ok);font-weight:700}
+.senderr{margin:6px 0;color:var(--ng);font-weight:700;font-size:14px}
 .hint{font-size:14px;font-weight:400;color:var(--mut)}
 .pchips{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
 .pchips button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;min-height:34px;text-align:left}
@@ -263,14 +268,65 @@ function pressView(c){
 const MK = {o:"○",t:"△",x:"X"};
 function recKey(){return `rec:r${st.round}`}
 function getRec(){return store.get(recKey(),{1:{q:{},i:{}},2:{q:{},i:{}},pick:{}})}
-function obsView(c){
-  const R=getRec(), P=T.pass, cur=R[P], qs=qlist(c), labels=LABEL.common.concat(LABEL[c.id]), items=DATA.obsCommon.concat(c.obs);
-  const btns = (kind,idx,val) => ["o","t","x"].map(v=>`<button class="rb ${v} ${val===v?"on":""}" data-${kind}="${idx}" data-v="${v}">${MK[v]}</button>`).join("");
+function fbOf(R,P,qs,labels){
+  const cur=R[P];
   const goods = labels.map((l,i)=>[l,i]).filter(([l,i])=>cur.i[i]==="o");
   const bads = labels.map((l,i)=>[l,i]).filter(([l,i])=>cur.i[i]==="t"||cur.i[i]==="x");
   const shakes = qs.map((q,i)=>[q,i]).filter(([q,i])=>cur.q[i]==="x").concat(qs.map((q,i)=>[q,i]).filter(([q,i])=>cur.q[i]==="t"));
   const pk = R.pick[P]||{};
-  const g = goods.find(([l,i])=>i===pk.g)||goods[0], b = bads.find(([l,i])=>i===pk.b)||bads[0], s = shakes.find(([q,i])=>i===pk.s)||shakes[0];
+  return {goods,bads,shakes,g:goods.find(([l,i])=>i===pk.g)||goods[0],b:bads.find(([l,i])=>i===pk.b)||bads[0],s:shakes.find(([q,i])=>i===pk.s)||shakes[0]};
+}
+// ---------- 교수에게 결과 보내기 (FormSubmit → 교수 메일)
+const SEND_TO = "craping@naver.com";
+let SEND = {r:-1,state:"",msg:""};
+const hasRec = R => [1,2].some(P=>Object.values(R[P].q).some(Boolean)||Object.values(R[P].i).some(Boolean));
+function report(c){
+  const R=getRec(), qs=qlist(c), labels=LABEL.common.concat(LABEL[c.id]), items=DATA.obsCommon.concat(c.obs), p=ROUNDS[st.round].p, L=[];
+  [1,2].forEach(P=>{
+    const cur=R[P];
+    if(!Object.values(cur.q).some(Boolean)&&!Object.values(cur.i).some(Boolean)){L.push(`■ ${P}차: 기록 없음`,"");return}
+    const f=fbOf(R,P,qs,labels);
+    L.push(`■ ${P}차 — 질문별`); qs.forEach((q,i)=>L.push(`  ${MK[cur.q[i]]||"-"}  ${q.n}단계${q.must?"":"(선택)"} ${q.short}`));
+    L.push(`■ ${P}차 — 태도`); items.forEach((t,i)=>L.push(`  ${MK[cur.i[i]]||"-"}  ${i+1}. ${t}`));
+    L.push(`■ ${P}차 — 피드백`,`  좋았던 점: ${f.g?f.g[0]:"-"}`,`  바꿀 점: ${f.b?f.b[0]:"-"}`,`  가장 흔들린 질문: ${f.s?f.s[0].n+"단계 · "+f.s[0].short:"-"}`,"");
+  });
+  if(hasRec({1:R[1],2:{q:{},i:{}}})&&hasRec({1:{q:{},i:{}},2:R[2]})){
+    const n1=Object.values(R[1].i).filter(v=>v==="o").length, n2=Object.values(R[2].i).filter(v=>v==="o").length;
+    L.push(`■ 1차 → 2차: 태도 ○ ${n1}개 → ${n2}개`);
+  }
+  return {
+    _subject:`[15주차 롤플레잉] ${st.round+1}R ${c.id} · 수행자 ${PEOPLE[p[0]].name}`,
+    _template:"box", _captcha:"false",
+    "라운드":`${st.round+1}R / 6`, "카드":`${c.id} ${c.track} · ${c.title}`,
+    "수행자":PEOPLE[p[0]].name, "압박자":PEOPLE[p[1]].name, "관찰자(보낸 사람)":PEOPLE[p[2]].name,
+    "관찰 기록":L.join("\n"), "보낸 시각":new Date().toLocaleString("ko-KR")
+  };
+}
+function sendBox(){
+  const R=getRec(), sent=store.get(`sent:r${st.round}`,null), me=SEND.r===st.round?SEND:{state:"",msg:""};
+  const label = me.state==="busy"?"보내는 중…":sent?"다시 보내기":"교수에게 결과 보내기";
+  return `<div class="sendbox"><h2>교수에게 결과 보내기</h2>
+  <p class="small">2차까지 끝나면 한 번 누르세요. 기록은 교수님 메일로만 가고, 다른 학생은 볼 수 없습니다.</p>
+  <button class="next send" data-send="1" ${me.state==="busy"||!hasRec(R)?"disabled":""}>${label}</button>
+  ${!hasRec(R)?`<p class="small">①이나 ②를 하나 이상 누르면 보낼 수 있습니다.</p>`:""}
+  ${me.state==="ok"||(!me.state&&sent)?`<p class="sendok">✓ 보냈습니다${sent?` (${esc(sent)})`:""}</p>`:""}
+  ${me.state==="err"?`<p class="senderr">${esc(me.msg)}</p>`:""}</div>`;
+}
+async function sendReport(){
+  const c=curCard(), r=st.round;
+  SEND={r,state:"busy",msg:""}; render();
+  try{
+    const res=await fetch(`https://formsubmit.co/ajax/${SEND_TO}`,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(report(c))});
+    const j=await res.json().catch(()=>({}));
+    if(res.ok&&String(j.success)==="true"){store.set(`sent:r${r}`,new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}));SEND={r,state:"ok",msg:""}}
+    else SEND={r,state:"err",msg:"보내지 못했습니다. 잠시 뒤 다시 눌러 주세요."+(j.message?` (${j.message})`:"")};
+  }catch(e){SEND={r,state:"err",msg:"인터넷 연결을 확인하고 다시 눌러 주세요."}}
+  const y=scrollY; render(); scrollTo(0,y);
+}
+function obsView(c){
+  const R=getRec(), P=T.pass, cur=R[P], qs=qlist(c), labels=LABEL.common.concat(LABEL[c.id]), items=DATA.obsCommon.concat(c.obs);
+  const btns = (kind,idx,val) => ["o","t","x"].map(v=>`<button class="rb ${v} ${val===v?"on":""}" data-${kind}="${idx}" data-v="${v}">${MK[v]}</button>`).join("");
+  const {goods,bads,shakes,g,b,s} = fbOf(R,P,qs,labels);
   const chips = (arr,kind,sel,txt) => arr.length>1?`<div class="pchips">${arr.map(([x,i])=>`<button class="${sel&&sel[1]===i?"on":""}" data-pk="${kind}" data-i="${i}">${esc(txt(x))}</button>`).join("")}</div>`:"";
   let cmp="";
   if(P===2 && Object.keys(R[2].i).length){
@@ -294,7 +350,8 @@ function obsView(c){
   ${P===1?`<button class="next" data-t="to2">피드백 끝 → 2차 시작</button>`:""}
   <p class="small">사람이 아니라 행동을 말합니다. 압박자는 '가장 흔들린 질문'을 2차에 다시 합니다.</p>
   <details class="prepbox"><summary>수행자 자료 보기</summary>${dataList(c)}${gloss(c)}</details>
-  <button class="reset" data-clear="1">이 라운드 기록 지우기</button>`;
+  <button class="reset" data-clear="1">이 라운드 기록 지우기</button>
+  ${sendBox()}`;
 }
 
 // ---------- 타이머
@@ -361,6 +418,7 @@ document.addEventListener("click",e=>{
   else if(d.ri!=null){setRec(R=>{const m=R[T.pass].i;m[d.ri]=m[d.ri]===d.v?undefined:d.v})}
   else if(d.pk){setRec(R=>{R.pick[T.pass]=Object.assign(R.pick[T.pass]||{},{[d.pk]:+d.i})})}
   else if(d.clear){store.del(recKey());render()}
+  else if(d.send){if(SEND.state!=="busy"||SEND.r!==st.round)sendReport()}
 });
 render();
 }
