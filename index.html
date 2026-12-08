@@ -148,11 +148,8 @@ h2 small{font-size:13px;font-weight:400;color:var(--mut);margin-left:6px}
 .ban{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--bad);color:var(--ng);font-size:14px;font-weight:700}
 .next{display:block;width:100%;margin:28px 0 8px;padding:16px;border-radius:14px;border:0;background:var(--rc);color:#fff;font-size:17px;font-weight:700;text-align:center}
 .next.done{background:var(--soft);color:var(--mut)}
-.sendbox{margin-top:28px;padding:4px 14px 12px;border:2px dashed var(--line);border-radius:14px}
-.sendbox .next{margin:12px 0 6px;background:#0f2a5c}
-.next:disabled{opacity:.45}
-.sendok{margin:6px 0;color:var(--ok);font-weight:700}
-.senderr{margin:6px 0;color:var(--ng);font-weight:700;font-size:14px}
+.savebox{margin-top:28px;padding:4px 14px 12px;border:2px dashed var(--line);border-radius:14px}
+.saveok{margin:6px 0;color:var(--ok);font-weight:700}
 .hint{font-size:14px;font-weight:400;color:var(--mut)}
 .pchips{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
 .pchips button{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;min-height:34px;text-align:left}
@@ -276,50 +273,13 @@ function fbOf(R,P,qs,labels){
   const pk = R.pick[P]||{};
   return {goods,bads,shakes,g:goods.find(([l,i])=>i===pk.g)||goods[0],b:bads.find(([l,i])=>i===pk.b)||bads[0],s:shakes.find(([q,i])=>i===pk.s)||shakes[0]};
 }
-// ---------- 교수에게 결과 보내기 (같은 사이트의 /api/send → 네이버 메일)
-let SEND = {r:-1,state:"",msg:""};
-const hasRec = R => [1,2].some(P=>Object.values(R[P].q).some(Boolean)||Object.values(R[P].i).some(Boolean));
-function report(c){
-  const R=getRec(), qs=qlist(c), labels=LABEL.common.concat(LABEL[c.id]), items=DATA.obsCommon.concat(c.obs), p=ROUNDS[st.round].p, L=[];
-  [1,2].forEach(P=>{
-    const cur=R[P];
-    if(!Object.values(cur.q).some(Boolean)&&!Object.values(cur.i).some(Boolean)){L.push(`■ ${P}차: 기록 없음`,"");return}
-    const f=fbOf(R,P,qs,labels);
-    L.push(`■ ${P}차 — 질문별`); qs.forEach((q,i)=>L.push(`  ${MK[cur.q[i]]||"-"}  ${q.n}단계${q.must?"":"(선택)"} ${q.short}`));
-    L.push(`■ ${P}차 — 태도`); items.forEach((t,i)=>L.push(`  ${MK[cur.i[i]]||"-"}  ${i+1}. ${t}`));
-    L.push(`■ ${P}차 — 피드백`,`  좋았던 점: ${f.g?f.g[0]:"-"}`,`  바꿀 점: ${f.b?f.b[0]:"-"}`,`  가장 흔들린 질문: ${f.s?f.s[0].n+"단계 · "+f.s[0].short:"-"}`,"");
-  });
-  if(hasRec({1:R[1],2:{q:{},i:{}}})&&hasRec({1:{q:{},i:{}},2:R[2]})){
-    const n1=Object.values(R[1].i).filter(v=>v==="o").length, n2=Object.values(R[2].i).filter(v=>v==="o").length;
-    L.push(`■ 1차 → 2차: 태도 ○ ${n1}개 → ${n2}개`);
-  }
-  return {
-    subject:`[15주차 롤플레잉] ${st.round+1}R ${c.id} · 수행자 ${PEOPLE[p[0]].name}`,
-    "라운드":`${st.round+1}R / 6`, "카드":`${c.id} ${c.track} · ${c.title}`,
-    "수행자":PEOPLE[p[0]].name, "압박자":PEOPLE[p[1]].name, "관찰자(보낸 사람)":PEOPLE[p[2]].name,
-    "관찰 기록":L.join("\n"), "보낸 시각":new Date().toLocaleString("ko-KR")
-  };
-}
-function sendBox(){
-  const R=getRec(), sent=store.get(`sent:r${st.round}`,null), me=SEND.r===st.round?SEND:{state:"",msg:""};
-  const label = me.state==="busy"?"보내는 중…":sent?"다시 보내기":"교수에게 결과 보내기";
-  return `<div class="sendbox"><h2>교수에게 결과 보내기</h2>
-  <p class="small">2차까지 끝나면 한 번 누르세요. 기록은 교수님 메일로만 가고, 다른 학생은 볼 수 없습니다.</p>
-  <button class="next send" data-send="1" ${me.state==="busy"||!hasRec(R)?"disabled":""}>${label}</button>
-  ${!hasRec(R)?`<p class="small">①이나 ②를 하나 이상 누르면 보낼 수 있습니다.</p>`:""}
-  ${me.state==="ok"||(!me.state&&sent)?`<p class="sendok">✓ 보냈습니다${sent?` (${esc(sent)})`:""}</p>`:""}
-  ${me.state==="err"?`<p class="senderr">${esc(me.msg)}</p>`:""}</div>`;
-}
-async function sendReport(){
-  const c=curCard(), r=st.round;
-  SEND={r,state:"busy",msg:""}; render();
-  try{
-    const res=await fetch("/api/send",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(report(c))});
-    const j=await res.json().catch(()=>({}));
-    if(res.ok&&String(j.success)==="true"){store.set(`sent:r${r}`,new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}));SEND={r,state:"ok",msg:""}}
-    else SEND={r,state:"err",msg:"보내지 못했습니다. 잠시 뒤 다시 눌러 주세요."+(j.message?` (${j.message})`:"")};
-  }catch(e){SEND={r,state:"err",msg:"인터넷 연결을 확인하고 다시 눌러 주세요."}}
-  const y=scrollY; render(); scrollTo(0,y);
+// ---------- 저장 안내 (기록은 이 휴대폰에만 저장)
+const cnt = m => Object.values(m).filter(Boolean).length;
+function saveBox(){
+  const R=getRec(), n=cnt(R[1].q)+cnt(R[1].i)+cnt(R[2].q)+cnt(R[2].i);
+  return `<div class="savebox"><h2>내 기록 저장</h2>
+  ${n?`<p class="saveok">✓ 저장됨 · 1차 ${cnt(R[1].q)+cnt(R[1].i)}개 · 2차 ${cnt(R[2].q)+cnt(R[2].i)}개</p>`:`<p class="small">①·②에서 누르는 순간 자동으로 저장됩니다. 따로 저장 버튼은 없습니다.</p>`}
+  <p class="small">기록은 <b>이 휴대폰에만</b> 저장됩니다. 수행자·압박자를 포함해 다른 학생의 휴대폰에서는 보이지 않고, 인터넷으로 전송되지도 않습니다.</p></div>`;
 }
 function obsView(c){
   const R=getRec(), P=T.pass, cur=R[P], qs=qlist(c), labels=LABEL.common.concat(LABEL[c.id]), items=DATA.obsCommon.concat(c.obs);
@@ -334,7 +294,7 @@ function obsView(c){
   }
   return `${sitBox(c,2)}<div class="timer" id="timer"></div>
   <div class="passbar">지금 <b>${P}차</b> 기록 중${P===1?" · 피드백이 끝나면 아래 '2차 시작'을 누르세요":""}</div>
-  <h2>① 질문마다 누르기</h2><p class="small">답을 듣고 하나: <b class="okc">○ 잘 답함</b> · <b class="mid">△ 흔들림</b> · <b class="ngc">X 막힘</b></p>
+  <h2>① 질문마다 누르기</h2><p class="small">답을 듣고 하나: <b class="okc">○ 잘 답함</b> · <b class="mid">△ 흔들림</b> · <b class="ngc">X 막힘</b><br>누르면 이 휴대폰에 바로 저장됩니다 · 다른 학생은 볼 수 없습니다</p>
   <div class="rec">${qs.map((q,i)=>`<div class="row"><div><span class="sn">${q.n}단계${q.must?"":" · 선택"}</span>${esc(q.short)}</div><div class="bs">${btns("rq",i,cur.q[i])}</div></div>`).join("")}</div>
   <h2>② 태도 체크</h2><p class="small">4분 동안 본 모습으로 하나씩. 4~6이 이 카드의 핵심입니다.</p>
   <div class="rec">${items.map((t,i)=>`<div class="row"><div><span class="sn">${i+1}</span>${esc(t)}</div><div class="bs">${btns("ri",i,cur.i[i])}</div></div>`).join("")}</div>
@@ -349,7 +309,7 @@ function obsView(c){
   <p class="small">사람이 아니라 행동을 말합니다. 압박자는 '가장 흔들린 질문'을 2차에 다시 합니다.</p>
   <details class="prepbox"><summary>수행자 자료 보기</summary>${dataList(c)}${gloss(c)}</details>
   <button class="reset" data-clear="1">이 라운드 기록 지우기</button>
-  ${sendBox()}`;
+  ${saveBox()}`;
 }
 
 // ---------- 타이머
@@ -416,7 +376,6 @@ document.addEventListener("click",e=>{
   else if(d.ri!=null){setRec(R=>{const m=R[T.pass].i;m[d.ri]=m[d.ri]===d.v?undefined:d.v})}
   else if(d.pk){setRec(R=>{R.pick[T.pass]=Object.assign(R.pick[T.pass]||{},{[d.pk]:+d.i})})}
   else if(d.clear){store.del(recKey());render()}
-  else if(d.send){if(SEND.state!=="busy"||SEND.r!==st.round)sendReport()}
 });
 render();
 }
