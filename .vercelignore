@@ -1,2 +1,4 @@
 src
 README.md
+node_modules
+.playwright-mcp

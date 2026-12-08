@@ -276,8 +276,7 @@ function fbOf(R,P,qs,labels){
   const pk = R.pick[P]||{};
   return {goods,bads,shakes,g:goods.find(([l,i])=>i===pk.g)||goods[0],b:bads.find(([l,i])=>i===pk.b)||bads[0],s:shakes.find(([q,i])=>i===pk.s)||shakes[0]};
 }
-// ---------- 교수에게 결과 보내기 (FormSubmit → 교수 메일)
-const SEND_TO = "craping@naver.com";
+// ---------- 교수에게 결과 보내기 (같은 사이트의 /api/send → 네이버 메일)
 let SEND = {r:-1,state:"",msg:""};
 const hasRec = R => [1,2].some(P=>Object.values(R[P].q).some(Boolean)||Object.values(R[P].i).some(Boolean));
 function report(c){
@@ -295,8 +294,7 @@ function report(c){
     L.push(`■ 1차 → 2차: 태도 ○ ${n1}개 → ${n2}개`);
   }
   return {
-    _subject:`[15주차 롤플레잉] ${st.round+1}R ${c.id} · 수행자 ${PEOPLE[p[0]].name}`,
-    _template:"box", _captcha:"false",
+    subject:`[15주차 롤플레잉] ${st.round+1}R ${c.id} · 수행자 ${PEOPLE[p[0]].name}`,
     "라운드":`${st.round+1}R / 6`, "카드":`${c.id} ${c.track} · ${c.title}`,
     "수행자":PEOPLE[p[0]].name, "압박자":PEOPLE[p[1]].name, "관찰자(보낸 사람)":PEOPLE[p[2]].name,
     "관찰 기록":L.join("\n"), "보낸 시각":new Date().toLocaleString("ko-KR")
@@ -316,7 +314,7 @@ async function sendReport(){
   const c=curCard(), r=st.round;
   SEND={r,state:"busy",msg:""}; render();
   try{
-    const res=await fetch(`https://formsubmit.co/ajax/${SEND_TO}`,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(report(c))});
+    const res=await fetch("/api/send",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(report(c))});
     const j=await res.json().catch(()=>({}));
     if(res.ok&&String(j.success)==="true"){store.set(`sent:r${r}`,new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}));SEND={r,state:"ok",msg:""}}
     else SEND={r,state:"err",msg:"보내지 못했습니다. 잠시 뒤 다시 눌러 주세요."+(j.message?` (${j.message})`:"")};
