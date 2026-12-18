@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "smoke": "node --env-file=.env.local scripts/smoke.mjs",
     "test": "node --test tests/rotation.test.mjs tests/validate.test.mjs tests/assign.test.mjs tests/roster.test.mjs tests/sql.test.mjs"
   },
   "dependencies": {
