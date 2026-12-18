@@ -54,6 +54,7 @@ export interface Repo {
   setRounds(id: string, updates: { idx: number; round: number }[]): Promise<void>;
   setDeadline(id: string, iso: string | null): Promise<void>;
   deleteSession(id: string): Promise<void>;
+  deleteAllMyData(): Promise<void>; // 내 모든 수업·덱 삭제
 
   // 수업 읽기 (교수·학생 공통)
   getSession(id: string): Promise<SessionFull | null>; // 덱 포함, 처음 한 번

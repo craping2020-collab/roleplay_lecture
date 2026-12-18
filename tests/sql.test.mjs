@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 
-const schema = fs.readFileSync(new URL("../supabase/schema.sql", import.meta.url), "utf8");
+const schema = ["schema.sql", "002_privacy.sql"].map((f) => fs.readFileSync(new URL(`../supabase/${f}`, import.meta.url), "utf8")).join(";\n");
 const PROF = "11111111-1111-1111-1111-111111111111";
 const PROF2 = "22222222-2222-2222-2222-222222222222";
 const S1 = "aaaaaaaa-0000-0000-0000-000000000001";
@@ -190,4 +190,14 @@ test("덱: 소유자만 접근, 템플릿은 모두 읽기", async () => {
   assert.deepEqual(seen.map((d) => d.title), ["공식"]);
   const hit = await as(PROF2, () => db.query(`update decks set title='해킹' where title='내 덱'`));
   assert.equal(hit.affectedRows, 0);
+});
+
+test("개인정보: delete_my_data는 내 것만 지우고, purge는 일반 사용자가 호출할 수 없다", async () => {
+  const mine = (await as(PROF, () => q(`select count(*)::int n from sessions`)))[0].n;
+  assert.ok(mine > 0);
+  await as(PROF, () => q(`select delete_my_data()`));
+  assert.equal((await as(PROF, () => q(`select count(*)::int n from sessions`)))[0].n, 0);
+  assert.equal((await as(PROF, () => q(`select count(*)::int n from decks where not is_template`)))[0].n, 0);
+  assert.ok((await as(PROF2, () => q(`select count(*)::int n from sessions`)))[0].n > 0, "다른 교수의 수업은 남아 있다");
+  await assert.rejects(() => as(PROF2, () => q(`select purge_old_sessions(0)`)));
 });

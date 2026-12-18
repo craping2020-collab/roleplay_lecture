@@ -62,7 +62,7 @@ export default function Landing() {
         <div className="cta"><Link href="/admin" className="yel">내 덱 만들기</Link></div>
       </div>
 
-      <div className="foot"><span>압박 롤플레잉 · 훈련은 성적이 아니라 성장을 위한 것입니다</span><span>v2 preview</span></div>
+      <div className="foot"><span>압박 롤플레잉 · 훈련은 성적이 아니라 성장을 위한 것입니다</span><span><Link href="/privacy">개인정보 처리방침</Link> · v2 preview</span></div>
     </div>
   );
 }

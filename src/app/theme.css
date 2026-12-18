@@ -397,3 +397,10 @@ details.subcard>summary{list-style:none}details.subcard>summary::-webkit-details
 .rprog-t span i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--edge)}
 .rprog-b{display:flex;gap:3px;margin-top:6px}.rprog-b i{flex:1;height:8px;border-radius:4px;background:var(--soft);border:1.5px solid var(--edge)}
 .rprog-b i.done{background:var(--ink)}
+
+/* 개인정보 처리방침 · 데이터 관리 */
+.doc article{max-width:720px;margin:10px auto 40px;background:var(--card);border:2px solid var(--edge);border-radius:24px;box-shadow:var(--shl);padding:28px 26px}
+.doc h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,6vw,40px);margin:12px 0}
+.doc h2{font-size:18px;margin:26px 0 6px}.doc li,.doc p{line-height:1.7}.doc ul{padding-left:20px}
+.danger-zone{margin-top:48px;border:2px dashed var(--edge);border-radius:18px;padding:16px 20px;background:var(--hl)}
+.danger-zone h2{margin:0 0 4px;font-size:18px}.danger-zone .btn{margin-top:10px}

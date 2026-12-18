@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ERROR_TEXT, RepoError, repo } from "@/lib/repo";
 import { normalizeCode } from "@/lib/model";
+import { RETENTION_DAYS } from "@/lib/site";
 
 const LAST = "rp2:last-session";
 
@@ -48,6 +49,7 @@ export default function JoinForm() {
           <input type="text" autoComplete="name" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} placeholder="홍길동" />
         </label>
         <button className="next" style={{ background: "var(--ink)", marginTop: 8 }} disabled={busy || code.length < 4 || !name.trim()}>{busy ? "입장 중…" : "입장하기 →"}</button>
+        <p className="adm-meta" style={{ marginTop: 12 }}>이름은 수업 진행에만 쓰이고 {RETENTION_DAYS}일 뒤 삭제됩니다. 별명도 괜찮아요. <Link href="/privacy">개인정보 처리방침</Link></p>
         {err && <p className="adm-msg bad" role="alert">{err}</p>}
         {last && <p className="adm-meta" style={{ marginTop: 14 }}>이전에 참여한 수업이 있나요? <Link href={`/play/${last.id}`}>{last.name}(으)로 이어서 보기</Link></p>}
       </form>

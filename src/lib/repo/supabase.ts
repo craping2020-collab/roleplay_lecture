@@ -148,6 +148,10 @@ export const supabaseRepo: Repo = {
     const { error } = await sb().from("sessions").delete().eq("id", id);
     if (error) fail(error);
   },
+  async deleteAllMyData() {
+    const { error } = await sb().rpc("delete_my_data");
+    if (error) fail(error);
+  },
 
   async getSession(id) {
     const r = await liveOf(id, true);

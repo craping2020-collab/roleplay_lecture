@@ -83,6 +83,7 @@ export const localRepo: Repo = {
   },
   async setDeadline(id, iso) { mutate(id, (s) => { s.roundDeadline = iso; }); },
   async deleteSession(id) { write(SESSIONS, sessions().filter((s) => s.id !== id)); },
+  async deleteAllMyData() { write(SESSIONS, []); write(DECKS, []); },
 
   async getSession(id) { return sessions().find((s) => s.id === id) ?? null; },
   async pollSession(id) { const s = sessions().find((x) => x.id === id); return s ? live(s) : null; },

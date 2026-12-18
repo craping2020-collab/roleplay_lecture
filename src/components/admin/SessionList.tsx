@@ -48,6 +48,15 @@ export default function SessionList() {
           </div>
         ))}
       </div>
+      <section className="danger-zone">
+        <h2>내 데이터 관리</h2>
+        <p className="adm-meta">내 모든 수업(명단·조·진행 정보)과 덱을 한 번에 삭제합니다. 되돌릴 수 없습니다. 수업은 만든 지 180일 후 자동 삭제되며, 처리방침은 <Link href="/privacy">여기</Link>에서 볼 수 있습니다.</p>
+        <button className="btn danger" onClick={async () => {
+          if (!confirm("모든 수업과 덱을 삭제할까요? 되돌릴 수 없습니다.")) return;
+          if (!confirm("정말 삭제합니다. 계속할까요?")) return;
+          try { await repo.deleteAllMyData(); setMsg("모든 수업과 덱을 삭제했습니다."); refresh(); } catch (e) { setMsg((e as Error).message); }
+        }}>내 모든 수업·덱 삭제</button>
+      </section>
     </AdminShell>
   );
 }
